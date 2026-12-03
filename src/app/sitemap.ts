@@ -36,6 +36,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
     ];
 
+    for (const path of ['/lo', '/lo/today', '/lo/results']) {
+        routes.push({ url: baseUrl + path });
+    }
+
     // Dynamic match watch pages from Firebase with 5s Timeout Guard
     try {
         const fetchPromise = adminDb.ref('matches').once('value');

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Noto_Sans_Thai } from 'next/font/google';
+import localFont from 'next/font/local';
 import Navbar from '@/components/layout/Navbar';
 import AdBanner from '@/components/ads/AdBanner';
 import MatchReminderNotifier from '@/components/common/MatchReminderNotifier';
@@ -8,12 +8,9 @@ import PwaInstaller from '@/components/common/PwaInstaller';
 import PushNotificationPrompt from '@/components/common/PushNotificationPrompt';
 import JsonLd from '@/components/common/JsonLd';
 import { LanguageProvider } from '@/context/LanguageContext';
-import './globals.css';
+import '../globals.css';
 
-const notoSans = Noto_Sans_Thai({
-  subsets: ['thai', 'latin'],
-  weight: ['300', '400', '500', '600', '700'],
-});
+const notoSans = localFont({ src: '../fonts/NotoSansThai.ttf', weight: '100 900', display: 'swap' });
 
 export const viewport: Viewport = {
   themeColor: '#0f172a',
@@ -35,10 +32,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://dooball-laos.vercel.app'),
   alternates: {
     canonical: '/',
-    languages: {
-      'th-TH': '/',
-      'lo-LA': '/',
-    },
   },
   openGraph: {
     title: 'ดูบอลสด - ดูบอลออนไลน์ฟรี คมชัดระดับ HD (ເບິ່ງບານສົດ)',

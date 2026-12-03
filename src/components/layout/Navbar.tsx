@@ -164,7 +164,11 @@ export default function Navbar() {
                                 <ThaiFlagIcon />
                                 <span>TH</span>
                             </button>
-                            <button
+                            {pathname === '/' ? (
+                                <Link href="/lo" hrefLang="lo" lang="lo" aria-label="ປ່ຽນເປັນພາສາລາວ" className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-slate-300 hover:text-white">
+                                    <LaoFlagIcon /> LA
+                                </Link>
+                            ) : (<button
                                 onClick={() => setLang('la')}
                                 className={cn(
                                     "px-2.5 py-1 rounded-full transition-all cursor-pointer flex items-center gap-1.5",
@@ -174,7 +178,7 @@ export default function Navbar() {
                             >
                                 <LaoFlagIcon />
                                 <span>LA</span>
-                            </button>
+                            </button>)}
                         </div>
                     </div>
                 </div>
