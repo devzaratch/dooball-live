@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from '@/lib/siteOrigin';
 import { Metadata } from 'next';
 import WatchClient from './WatchClient'; // แยก Client ส่วนที่เหลือออกมา
 import SportsEventSchema from '@/components/seo/SportsEventSchema';
@@ -5,7 +6,7 @@ import MatchSeoContent from '@/components/seo/MatchSeoContent';
 
 import { adminDb } from '@/lib/firebaseAdmin';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://dooball-laos.vercel.app';
+const SITE_URL = SITE_ORIGIN;
 
 // Fetch match data from server-side using Firebase Admin SDK
 async function getMatch(slug: string) {

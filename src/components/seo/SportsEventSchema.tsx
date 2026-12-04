@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from '@/lib/siteOrigin';
 import { Match } from '@/types/football';
 
 // 🏆 SportsEvent JSON-LD Schema — เป็น Server Component (render ติดใน HTML จริง)
@@ -9,7 +10,7 @@ interface SportsEventSchemaProps {
     slug: string;
 }
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://dooball-laos.vercel.app';
+const SITE_URL = SITE_ORIGIN;
 
 function buildStartDate(kickoffTime: string): string | undefined {
     // เวลาเตะอาจเป็น ISO string หรือ "20:00" — พยายามทั้งสองแบบ, ไม่ถูกต้องก็ไม่ใส่ฟิลด์นี้

@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from '@/lib/siteOrigin';
 import { Match } from '@/types/football';
 import { Trophy, Shield, Calendar, Tv, ChevronRight, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -12,7 +13,7 @@ interface MatchSeoContentProps {
     slug: string;
 }
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://dooball-laos.vercel.app';
+const SITE_URL = SITE_ORIGIN;
 
 export default function MatchSeoContent({ match, slug }: MatchSeoContentProps) {
     const homeName = match.homeTeam?.name || 'ทีมเหย้า';

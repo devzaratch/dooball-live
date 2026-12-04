@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from '@/lib/siteOrigin';
 import { MetadataRoute } from 'next';
 import { adminDb } from '@/lib/firebaseAdmin';
 
@@ -6,7 +7,7 @@ import { adminDb } from '@/lib/firebaseAdmin';
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://dooball-laos.vercel.app';
+    const baseUrl = SITE_ORIGIN;
 
     // Static pages
     const routes: MetadataRoute.Sitemap = [

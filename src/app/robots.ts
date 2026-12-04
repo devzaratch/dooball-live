@@ -1,7 +1,8 @@
+import { SITE_ORIGIN } from '@/lib/siteOrigin';
 import { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://dooball-laos.vercel.app';
+    const baseUrl = SITE_ORIGIN;
 
     return {
         rules: {

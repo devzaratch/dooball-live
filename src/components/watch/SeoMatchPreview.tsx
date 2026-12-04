@@ -1,5 +1,6 @@
 'use client';
 
+import { SITE_ORIGIN } from '@/lib/siteOrigin';
 import { Match } from '@/types/football';
 import { Trophy, Calendar, MapPin, Shield, Zap, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
@@ -29,7 +30,7 @@ export default function SeoMatchPreview({ match }: SeoMatchPreviewProps) {
     const kickoffTime = match.kickoffTime || '20:00';
     const dateStr = match.date_string || match.date || 'วันนี้';
 
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://dooball-laos.vercel.app';
+    const baseUrl = SITE_ORIGIN;
 
     // Breadcrumbs JSON-LD Schema
     const breadcrumbSchema = {

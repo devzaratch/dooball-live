@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from '@/lib/siteOrigin';
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit } from '@/lib/rateLimit';
 
@@ -7,7 +8,7 @@ export async function GET(req: NextRequest) {
     if (!rateCheck.allowed) {
         return NextResponse.json({ success: false, error: 'Too many requests' }, { status: 429 });
     }
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://dooball-laos.vercel.app';
+    const baseUrl = SITE_ORIGIN;
     const sitemapUrl = `${baseUrl}/sitemap.xml`;
 
     const results = {

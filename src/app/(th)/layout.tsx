@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from '@/lib/siteOrigin';
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import Navbar from '@/components/layout/Navbar';
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
     'ເບິ່ງບານສົດ', 'ເບິ່ງບານອອນໄລນ໌', 'ຖ່າຍທອດສົດບານເຕະ', 'Dooball Live'
   ],
   authors: [{ name: 'Dooball Live Team' }],
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://dooball-laos.vercel.app'),
+  metadataBase: new URL(SITE_ORIGIN),
   alternates: {
     canonical: '/',
   },

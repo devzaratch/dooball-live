@@ -1,3 +1,4 @@
+import { SITE_ORIGIN } from '@/lib/siteOrigin';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
@@ -6,7 +7,7 @@ import '../globals.css';
 const laoFont = localFont({ src: '../fonts/NotoSansLao.ttf', weight: '100 900', display: 'swap' });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://dooball-laos.vercel.app'),
+  metadataBase: new URL(SITE_ORIGIN),
 };
 
 export default function LaoLayout({ children }: { children: React.ReactNode }) {
