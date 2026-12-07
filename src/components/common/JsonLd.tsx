@@ -19,11 +19,6 @@ export default function JsonLd({ type = 'website', data }: JsonLdProps) {
             alternateName: ['ดูบอลสด', 'ເບິ່ງບານສົດ', 'Dooball Live TH LA'],
             url: baseUrl,
             description: 'รวมลิงก์ดูบอลสด ถ่ายทอดสดฟุตบอลครบทุกลีก คมชัดระดับ 4K HD ไม่กระตุก รองรับการรับชมในไทยและลาว',
-            potentialAction: {
-                '@type': 'SearchAction',
-                target: `${baseUrl}/?search={search_term_string}`,
-                'query-input': 'required name=search_term_string',
-            },
             inLanguage: ['th-TH', 'lo-LA'],
         };
     } else if (type === 'event' && data) {
