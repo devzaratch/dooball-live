@@ -1,4 +1,5 @@
 import { SITE_ORIGIN } from '@/lib/siteOrigin';
+import { matchPath } from '@/lib/matchPath';
 import { Match } from '@/types/football';
 import { Trophy, Shield, Calendar, Tv, ChevronRight, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -21,7 +22,7 @@ export default function MatchSeoContent({ match, slug }: MatchSeoContentProps) {
     const leagueName = match.league?.name || 'ฟุตบอลสด';
     const kickoffTime = match.kickoffTime || '20:00';
     const dateStr = match.date_string || match.date || 'วันนี้';
-    const matchUrl = `${SITE_URL}/watch/${match.slug || slug}`;
+    const matchUrl = new URL(matchPath({ id: slug, slug: match.slug }), SITE_URL).href;
 
     // H2H จากข้อมูลจริง (ถ้ามี) — ห้ามแต่งคะแนนขึ้นมาเพื่อ SEO
     const h2h = Array.isArray(match.h2h)
@@ -66,7 +67,7 @@ export default function MatchSeoContent({ match, slug }: MatchSeoContentProps) {
     return (
         <section className="mt-6 flex flex-col gap-4 font-sans">
             {/* FAQPage JSON-LD — ตรงกับ FAQ ในหน้านี้โดยตรง */}
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c') }} />
 
             <article className="p-6 rounded-2xl bg-[#0B0F17]/90 border border-white/10 text-sm text-slate-300 leading-relaxed backdrop-blur-xl shadow-xl">
                 {/* หัวข้อหลักที่มีคีย์เวิร์ดจริงผู้คนค้น */}

@@ -1,5 +1,6 @@
 'use client';
 
+import { matchPath } from '@/lib/matchPath';
 import Link from 'next/link';
 import { Match } from '@/types/football';
 import { Radio, Play, Clock, Star } from 'lucide-react';
@@ -17,7 +18,7 @@ export default function MatchCard({ match }: MatchCardProps) {
     const { t } = useLanguage();
     const { isMatchFavorite, toggleFavorite } = useFavoriteTeams();
     const isLive = match.status === 'LIVE';
-    const matchTargetUrl = `/watch/${match.slug || match.id}`;
+    const matchTargetUrl = matchPath(match);
 
     const isFav = isMatchFavorite(match.homeTeam?.name, match.awayTeam?.name);
 

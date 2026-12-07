@@ -35,13 +35,10 @@ export default function WatchClient({ slug }: { slug: string }) {
     const [isPotmModalOpen, setIsPotmModalOpen] = useState(false);
     const [mobileTab, setMobileTab] = useState<MobileTab>('CHAT');
 
-    const decodedSlug = decodeURIComponent(slug);
     const foundMatch = matches.find((m) => 
         m.id === slug || 
         m.slug === slug || 
-        m.id === decodedSlug || 
-        m.slug === decodedSlug ||
-        m.slug?.toLowerCase() === decodedSlug.toLowerCase()
+        m.slug?.toLowerCase() === slug.toLowerCase()
     ) || null;
     // ถ้าโหลดเสร็จแล้วยังหาไม่เจอ = ไม่มีแมตช์นี้จริง (ห้าม fallback ไปแมตช์แรก เพราะทำให้หน้า 404 ไม่เคยแสดง)
     const currentMatch = foundMatch;

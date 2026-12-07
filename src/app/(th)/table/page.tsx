@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import TableClient from './TableClient';
 
 export const metadata: Metadata = {
+    alternates: { canonical: '/table' },
     title: '🏆 ตารางคะแนนพรีเมียร์ลีก และ 5 ลีกใหญ่ยุโรป อัปเดตล่าสุด | Dooball Live',
     description: 'อัปเดตตารางคะแนนฟุตบอลเรียลไทม์ 5 ลีกใหญ่ยุโรป พรีเมียร์ลีก ลาลีกา เซเรียอา บุนเดสลีกา ลีกเอิง (ຕາຕະລາງຄະແນນບານເຕະ)',
     keywords: ['ตารางคะแนนพรีเมียร์ลีก', 'ตารางคะแนนฟุตบอล', 'อันดับพรีเมียร์ลีก', 'ตารางคะแนนล่าสุด', 'ຕາຕະລາງຄະແນນບານເຕະ'],

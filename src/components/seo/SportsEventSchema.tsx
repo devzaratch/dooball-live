@@ -1,4 +1,5 @@
 import { SITE_ORIGIN } from '@/lib/siteOrigin';
+import { matchPath } from '@/lib/matchPath';
 import { Match } from '@/types/football';
 
 // 🏆 SportsEvent JSON-LD Schema — เป็น Server Component (render ติดใน HTML จริง)
@@ -12,29 +13,13 @@ interface SportsEventSchemaProps {
 
 const SITE_URL = SITE_ORIGIN;
 
-function buildStartDate(kickoffTime: string): string | undefined {
-    // เวลาเตะอาจเป็น ISO string หรือ "20:00" — พยายามทั้งสองแบบ, ไม่ถูกต้องก็ไม่ใส่ฟิลด์นี้
-    try {
-        // 1) เป็น ISO อยู่แล้ว
-        const iso = new Date(kickoffTime);
-        if (!isNaN(iso.getTime())) return iso.toISOString();
-
-        // 2) เป็น "20:00" ลองกับวันที่ที่มี (date_string เป็นภาษาไทย แปลไม่ได้ — ตีเป็น "วันที่อัปเดตล่าสุด" ของข้อมูล)
-        if (/^\d{1,2}:?\d{2}$/.test(kickoffTime)) {
-            const hhmm = kickoffTime.includes(':') ? kickoffTime : `${kickoffTime}:00`;
-            return `${new Date().toISOString().slice(0, 10)}T${hhmm}:00+07:00`;
-        }
-    } catch {
-        /* ละทิ้ง schema startDate ที่เป็นกากไว้ก่อน */
-    }
-    return undefined;
-}
-
 export default function SportsEventSchema({ match, slug }: SportsEventSchemaProps) {
     const homeName = match.homeTeam?.name || 'ทีมเหย้า';
     const awayName = match.awayTeam?.name || 'ทีมเยือน';
     const leagueName = match.league?.name || 'ฟุตบอลสด';
-    const eventUrl = `${SITE_URL}/watch/${match.slug || slug}`;
+    const eventUrl = new URL(matchPath({ id: slug, slug: match.slug }), SITE_URL).href;
+    const startDate = /^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(match.kickoffTime)
+        && Number.isFinite(Date.parse(match.kickoffTime)) ? match.kickoffTime : undefined;
 
     const schema = {
         '@context': 'https://schema.org',
@@ -43,14 +28,7 @@ export default function SportsEventSchema({ match, slug }: SportsEventSchemaProp
         sport: 'Football',
         description: `ถ่ายทอดสดฟุตบอล ${leagueName} ระหว่าง ${homeName} พบ ${awayName} ฟรี คมชัดระดับ HD`,
         url: eventUrl,
-        ...(match.kickoffTime ? { startDate: buildStartDate(match.kickoffTime) } : {}),
-        eventStatus: match.status === 'UPCOMING' || match.status === 'LIVE'
-            ? 'https://schema.org/EventScheduled'
-            : 'https://schema.org/EventScheduled',
-        location: {
-            '@type': 'Place',
-            name: `${homeName} Arena`,
-        },
+        startDate,
         competitor: [
             {
                 '@type': 'SportsTeam',
@@ -83,7 +61,7 @@ export default function SportsEventSchema({ match, slug }: SportsEventSchemaProp
     return (
         <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
         />
     );
 }

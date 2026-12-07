@@ -75,6 +75,9 @@ function formatRawMatches(rawData: Record<string, unknown> | unknown[]): Match[]
                 slug:
                     String(raw.slug || `${(String(raw.home || 'home')).toLowerCase().replace(/\s+/g, '-')}-vs-${(String(raw.away || 'away')).toLowerCase().replace(/\s+/g, '-')}`),
                 date: String(matchDate),
+                h2h: Array.isArray(raw.h2h)
+                    ? raw.h2h.filter((entry): entry is string => typeof entry === 'string')
+                    : undefined,
                 dateOrder: (raw.date_order as number) ?? index,
                 homeTeam: {
                     name: String(raw.home || homeTeam?.name || 'ทีมเหย้า'),

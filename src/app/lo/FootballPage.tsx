@@ -1,3 +1,4 @@
+import { matchPath } from '@/lib/matchPath';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { fetchFromFirebase } from '@/lib/matchFeed';
@@ -44,7 +45,7 @@ function MatchSection({ title, matches, empty }: { title: string; matches: Match
     {matches.length === 0 ? <p className="rounded-xl bg-slate-900 p-5 text-slate-300">{empty}</p> :
       <ul className="divide-y divide-slate-700 overflow-hidden rounded-xl border border-slate-700 bg-slate-900">
         {matches.map(m => <li key={m.id}>
-          <Link prefetch={false} href={'/watch/' + encodeURIComponent(m.slug || m.id)} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 p-4 hover:bg-slate-800 focus-visible:outline-amber-400">
+          <Link prefetch={false} href={matchPath(m)} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 p-4 hover:bg-slate-800 focus-visible:outline-amber-400">
             <span className="text-sm text-slate-300">{m.league.name === 'ทั่วไป' ? 'ບານເຕະ' : m.league.name}</span>
             <span className={m.status === 'LIVE' ? 'text-sm text-emerald-300' : 'text-sm text-slate-300'}>{statusLabel[m.status]}</span>
             <strong className="min-w-0 break-words">{m.homeTeam.name} <span className="font-normal text-slate-400">ພົບ</span> {m.awayTeam.name}</strong>

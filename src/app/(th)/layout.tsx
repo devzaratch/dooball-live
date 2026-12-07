@@ -31,9 +31,6 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'Dooball Live Team' }],
   metadataBase: new URL(SITE_ORIGIN),
-  alternates: {
-    canonical: '/',
-  },
   openGraph: {
     title: 'ดูบอลสด - ดูบอลออนไลน์ฟรี คมชัดระดับ HD (ເບິ່ງບານສົດ)',
     description: 'รวมลิงก์ดูบอลสด ถ่ายทอดสดฟุตบอลครบทุกลีก อัปเดตลิงก์เร็วที่สุด รองรับไทยและลาว',

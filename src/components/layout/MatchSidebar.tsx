@@ -1,5 +1,6 @@
 'use client';
 
+import { matchPath } from '@/lib/matchPath';
 import { useState, useEffect, Suspense } from 'react';
 import { Match } from '@/types/football';
 import { Radio, Search, Flame } from 'lucide-react';
@@ -114,7 +115,7 @@ function SidebarContent({
                                     if (onSelectMatch) {
                                         onSelectMatch(match);
                                     } else {
-                                        router.push(`/watch/${match.slug || match.id}`);
+                                        router.push(matchPath(match));
                                     }
                                 }}
                                 className={`group relative p-3 rounded-xl border transition-all duration-200 cursor-pointer overflow-hidden ${isSelected

@@ -1,5 +1,6 @@
 'use client';
 
+import { matchPath } from '@/lib/matchPath';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import SeoContentSection from '@/components/home/SeoContentSection';
@@ -292,7 +293,7 @@ export default function HomePage() {
 
             {/* Watch CTA Button */}
             <Link
-              href={`/watch/${featuredMatch.slug || featuredMatch.id}`}
+              href={matchPath(featuredMatch)}
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:px-8 sm:py-3.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-[#E5B842] to-[#d4a737] hover:from-[#f3c853] hover:to-[#e0b441] text-black text-xs sm:text-sm font-black tracking-wide shadow-[0_0_25px_rgba(229,184,66,0.3)] hover:scale-105 transition-all duration-300 active:scale-95 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" />
