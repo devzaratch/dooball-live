@@ -5,7 +5,7 @@ import { SITE_ORIGIN } from '@/lib/siteOrigin';
 
 export const dynamic = 'force-dynamic';
 
-const publicPaths = ['/', '/table', '/highlights', '/news', '/lo', '/lo/today', '/lo/results'];
+const publicPaths = ['/', '/table', '/highlights', '/news', '/lo', '/lo/today', '/lo/results', '/lo/tonight'];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const matches = await fetchFromFirebase();

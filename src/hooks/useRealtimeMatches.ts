@@ -18,7 +18,7 @@ export function useRealtimeMatches(initialData: Match[] = []) {
             if (!res.ok) return;
 
             const data = await res.json();
-            if (isMountedRef.current && data?.matches && Array.isArray(data.matches) && data.matches.length > 0) {
+            if (isMountedRef.current && data?.success && Array.isArray(data.matches)) {
                 setMatches(data.matches);
             }
         } catch (err) {

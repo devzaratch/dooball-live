@@ -1,12 +1,16 @@
 'use client';
 
 import { matchPath } from '@/lib/matchPath';
+import { matchPin } from '@/lib/pinnedMatch';
+import { MatchPinButton } from '@/components/common/PinnedScores';
+import { useLanguage } from '@/context/LanguageContext';
 import { useState, useEffect, Suspense } from 'react';
 import { Match } from '@/types/football';
 import { Radio, Search, Flame } from 'lucide-react';
 import { useSearchParams, useRouter } from 'next/navigation';
 
 interface MatchSidebarProps {
+    showPins?: boolean;
     matches?: Match[];
     activeSlug?: string;
     selectedMatchId?: string;
@@ -16,10 +20,12 @@ interface MatchSidebarProps {
 function SidebarContent({
     matches = [],
     activeSlug,
+    showPins = false,
     selectedMatchId,
     onSelectMatch
 }: MatchSidebarProps) {
     const router = useRouter();
+    const locale = useLanguage().lang === 'la' ? 'lo' : 'th';
     const searchParams = useSearchParams();
     const urlSearch = searchParams?.get('search') || '';
     
@@ -151,6 +157,9 @@ function SidebarContent({
                                     )}
                                 </div>
 
+                                {showPins && <div className="mb-2 flex justify-end">
+                                    <MatchPinButton pin={matchPin(match)} locale={locale} />
+                                </div>}
                                 {/* Teams Info */}
                                 <div className="space-y-1.5">
                                     {/* Home Team */}

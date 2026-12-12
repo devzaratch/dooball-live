@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { useState, useEffect, useMemo } from 'react';
 import { useRealtimeMatches } from '@/hooks/useRealtimeMatches';
 import MatchSidebar from '@/components/layout/MatchSidebar';
+import PinnedScores, { MatchPinButton } from '@/components/common/PinnedScores';
+import { matchPin } from '@/lib/pinnedMatch';
+import { useLanguage } from '@/context/LanguageContext';
 import VideoPlayer from '@/components/player/VideoPlayer';
 import StreamSelector, { StreamLink } from '@/components/player/StreamSelector';
 import LiveChat from '@/components/chat/LiveChat';
@@ -28,6 +31,7 @@ type MobileTab = 'CHAT' | 'STATS' | 'MATCHES' | 'INFO';
 
 export default function WatchClient({ slug }: { slug: string }) {
     const { matches = [], loading } = useRealtimeMatches([]) || {};
+    const locale = useLanguage().lang === 'la' ? 'lo' : 'th';
     const [activeStream, setActiveStream] = useState<StreamLink | null>(null);
     const [adminBackupStream, setAdminBackupStream] = useState<StreamLink | null>(null);
     const [isReportModalOpen, setIsReportModalOpen] = useState(false);
@@ -144,7 +148,7 @@ export default function WatchClient({ slug }: { slug: string }) {
 
             {/* ====== Left Sidebar (Desktop Match List) ====== */}
             <div className="hidden lg:block lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100vh-48px)] overflow-hidden">
-                <MatchSidebar
+                <MatchSidebar showPins
                     matches={matches}
                     activeSlug={slug}
                 />
@@ -249,6 +253,13 @@ export default function WatchClient({ slug }: { slug: string }) {
                             />
                         )}
 
+                        <div className="flex items-start gap-2">
+                            <div className="min-w-0 flex-1">
+                                <PinnedScores matches={matches} currentKey={matchPin(currentMatch).key} locale={locale} />
+                            </div>
+                            <MatchPinButton pin={matchPin(currentMatch)} locale={locale} />
+                        </div>
+
                         {/* Match Live Events Timeline */}
                         <MatchEventsTimeline
                             events={currentMatch.events}
@@ -347,7 +358,7 @@ export default function WatchClient({ slug }: { slug: string }) {
 
                             {mobileTab === 'MATCHES' && (
                                 <div>
-                                    <MatchSidebar
+                                    <MatchSidebar showPins
                                         matches={matches}
                                         activeSlug={slug}
                                     />

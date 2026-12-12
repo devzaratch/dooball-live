@@ -1,6 +1,9 @@
 'use client';
 
 import { matchPath } from '@/lib/matchPath';
+import { matchPin } from '@/lib/pinnedMatch';
+import { watchAvailability, watchLabels } from '@/lib/watchAvailability';
+import { MatchPinButton } from '@/components/common/PinnedScores';
 import Link from 'next/link';
 import { Match } from '@/types/football';
 import { Radio, Play, Clock, Star } from 'lucide-react';
@@ -15,10 +18,13 @@ interface MatchCardProps {
 }
 
 export default function MatchCard({ match }: MatchCardProps) {
-    const { t } = useLanguage();
+    const { lang, t } = useLanguage();
     const { isMatchFavorite, toggleFavorite } = useFavoriteTeams();
     const isLive = match.status === 'LIVE';
     const matchTargetUrl = matchPath(match);
+    const locale = lang === 'la' ? 'lo' : 'th';
+    const availability = watchAvailability(match);
+    const canWatch = availability === 'live';
 
     const isFav = isMatchFavorite(match.homeTeam?.name, match.awayTeam?.name);
 
@@ -40,7 +46,7 @@ export default function MatchCard({ match }: MatchCardProps) {
             isFav && !isLive && "border-amber-500/30 bg-amber-500/[0.02]"
         )}>
             {/* Left/Top: Status & League */}
-            <div className="flex items-center justify-between w-full sm:w-auto sm:flex-col sm:items-start gap-1 mb-2 sm:mb-0 shrink-0">
+            <div className="flex flex-wrap items-center justify-between w-full sm:w-auto sm:flex-col sm:items-start gap-1 mb-2 sm:mb-0 shrink-0">
                 <div className="flex items-center gap-1.5">
                     <span className="text-[10px] sm:text-[11px] font-medium text-slate-400 truncate max-w-[130px] sm:max-w-[140px]">
                         {match.league?.name || 'ทั่วไป'}
@@ -70,6 +76,10 @@ export default function MatchCard({ match }: MatchCardProps) {
                         {match.kickoffTime || '00:00'}
                     </span>
                 )}
+                <span className={cn('rounded border px-2 py-1 text-[11px] font-semibold',
+                    canWatch ? 'border-emerald-500/30 text-emerald-300' : 'border-slate-700 text-slate-300')}>
+                    {watchLabels[locale][availability]}
+                </span>
             </div>
 
             {/* Center: Teams & Score */}
@@ -135,17 +145,18 @@ export default function MatchCard({ match }: MatchCardProps) {
                 </button>
 
                 <MatchReminderButton match={match} variant="icon" />
+                <MatchPinButton pin={matchPin(match)} locale={locale} />
                 
                 <Link
                     href={matchTargetUrl}
                     className={`w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs font-bold transition-all duration-200 active:scale-95 cursor-pointer ${
-                        isLive
+                        canWatch
                             ? 'bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white shadow-[0_0_15px_rgba(244,63,94,0.4)]'
                             : 'bg-[#E5B842] hover:bg-[#d4a737] text-black shadow-[0_0_10px_rgba(229,184,66,0.2)]'
                     }`}
                 >
-                    <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" />
-                    <span>{t('watch_live')}</span>
+                    {canWatch && <Play aria-hidden="true" className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" />}
+                    <span>{canWatch ? t('watch_live') : locale === 'lo' ? 'ເບິ່ງລາຍລະອຽດ' : 'ดูรายละเอียด'}</span>
                 </Link>
             </div>
         </div>

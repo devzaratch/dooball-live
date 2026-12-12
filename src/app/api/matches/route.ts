@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { fetchFromFirebase } from '@/lib/matchFeed';
+import { fetchMatchesWithAvailability } from '@/lib/matchFeed';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { Match } from '@/types/football';
 
@@ -44,8 +44,8 @@ export async function GET(req?: NextRequest) {
     if (!isFetching) {
         isFetching = true;
         try {
-            const freshMatches = await fetchFromFirebase();
-            if (freshMatches && freshMatches.length > 0) {
+            const freshMatches = await fetchMatchesWithAvailability();
+            if (freshMatches !== null) {
                 cachedMatches = freshMatches;
                 lastFetchTime = Date.now();
             }

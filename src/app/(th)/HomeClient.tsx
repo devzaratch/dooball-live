@@ -1,6 +1,8 @@
 'use client';
 
 import { matchPath } from '@/lib/matchPath';
+import { hasWatchChannel, watchAvailability, watchLabels } from '@/lib/watchAvailability';
+import PinnedScores from '@/components/common/PinnedScores';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import SeoContentSection from '@/components/home/SeoContentSection';
@@ -54,7 +56,7 @@ const THAI_NAMES_MAP: { [key: string]: string } = {
 export default function HomePage() {
   const { matches = [], loading } = useRealtimeMatches([]) || {};
   const { isMatchFavorite } = useFavoriteTeams();
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'LIVE' | 'TODAY' | 'FAVORITES'>('ALL');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'LIVE' | 'TODAY' | 'FAVORITES' | 'WATCH'>('ALL');
   const [selectedDate, setSelectedDate] = useState<string>('ALL');
   const [selectedLeague, setSelectedLeague] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState<string>('');
@@ -121,6 +123,7 @@ export default function HomePage() {
       // Filter สถานะ (ทั้งหมด, LIVE, ตารางวันนี้, ทีมโปรด)
       const matchesStatus =
         statusFilter === 'ALL' ||
+        (statusFilter === 'WATCH' && hasWatchChannel(m)) ||
         (statusFilter === 'LIVE' && m.status === 'LIVE') ||
         (statusFilter === 'TODAY' && (uniqueDates.length > 0 ? m.date === uniqueDates[0] : m.status !== 'FINISHED')) ||
         (statusFilter === 'FAVORITES' && isMatchFavorite(m.homeTeam?.name, m.awayTeam?.name));
@@ -297,7 +300,7 @@ export default function HomePage() {
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:px-8 sm:py-3.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-[#E5B842] to-[#d4a737] hover:from-[#f3c853] hover:to-[#e0b441] text-black text-xs sm:text-sm font-black tracking-wide shadow-[0_0_25px_rgba(229,184,66,0.3)] hover:scale-105 transition-all duration-300 active:scale-95 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" />
-              <span>🔴 เข้าห้องดูบอลสดคู่นี้</span>
+              <span>{watchAvailability(featuredMatch) === 'live' ? 'เข้าห้องดูบอลสดคู่นี้' : watchLabels.th[watchAvailability(featuredMatch)] + ' · ดูรายละเอียด'}</span>
             </Link>
 
           </div>
@@ -309,12 +312,13 @@ export default function HomePage() {
         
         {/* Main Column: Fixtures Portal */}
         <main className="flex flex-col gap-6 min-w-0">
+          <PinnedScores matches={matches} />
           
           {/* Controls Bar: Status Filter & Search */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#0B0F17]/90 border border-white/10 backdrop-blur-xl shadow-xl">
             
             {/* Status Filter Tabs */}
-            <div className="flex gap-1.5 p-1 bg-black/40 rounded-xl border border-white/5">
+            <div className="flex flex-wrap gap-1.5 p-1 bg-black/40 rounded-xl border border-white/5">
               <button
                 onClick={() => setStatusFilter('ALL')}
                 className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -356,6 +360,11 @@ export default function HomePage() {
               >
                 <Star className={cn("w-3.5 h-3.5", statusFilter === 'FAVORITES' && "fill-current")} />
                 ทีมโปรด ({favoriteMatchesCount})
+              </button>
+              <button type="button" aria-pressed={statusFilter === 'WATCH'} onClick={() => setStatusFilter('WATCH')}
+                className={cn('min-h-11 rounded-lg px-4 text-xs font-bold focus-visible:outline-2 focus-visible:outline-amber-400',
+                  statusFilter === 'WATCH' ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-300 hover:text-white')}>
+                มีช่องให้เลือก
               </button>
             </div>
 

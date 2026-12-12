@@ -58,6 +58,7 @@ export interface Match {
     currentMinute?: string;
     link?: string;
     streamLinks?: StreamLink[];
+    backupChannelListed?: boolean;
     h2h?: string[] | Record<string, unknown>[];
     h2hHome?: string[];
     h2hAway?: string[];

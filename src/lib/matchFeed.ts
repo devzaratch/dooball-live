@@ -1,5 +1,7 @@
 import { adminDb } from '@/lib/firebaseAdmin';
 import type { Match } from '@/types/football';
+import { getMatchRoomKey } from '@/lib/utils';
+import { hasListedStream } from '@/lib/watchAvailability';
 
 function formatRawMatches(rawData: Record<string, unknown> | unknown[]): Match[] {
     if (!rawData) return [];
@@ -148,4 +150,27 @@ export async function fetchFromFirebase(): Promise<Match[] | null> {
     }
 
     return null;
+}
+
+export async function fetchMatchesWithAvailability(): Promise<Match[] | null> {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const backupKeys = Promise.race([
+        adminDb.ref('backup_streams').once('value').then(snapshot => {
+            const keys = new Set<string>();
+            snapshot.forEach(child => {
+                const url: unknown = child.child('url').val();
+                if (child.key && typeof url === 'string' && hasListedStream(url)) keys.add(child.key);
+            });
+            return keys;
+        }),
+        new Promise<null>(resolve => {
+            timeout = setTimeout(() => resolve(null), 1500);
+        }),
+    ]).catch(() => null).finally(() => clearTimeout(timeout));
+
+    const [matches, keys] = await Promise.all([fetchFromFirebase(), backupKeys]);
+    if (!matches || !keys?.size) return matches;
+    return matches.map(match => keys.has(getMatchRoomKey(match))
+        ? { ...match, backupChannelListed: true }
+        : match);
 }

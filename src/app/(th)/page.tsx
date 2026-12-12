@@ -8,6 +8,7 @@ export const metadata: Metadata = {
 
 const laoLinks = [
   { href: '/lo/today', label: 'ຕາຕະລາງບານມື້ນີ້' },
+  { href: '/lo/tonight', label: 'ຄືນນີ້ເບິ່ງບານຄູ່ໃດດີ?' },
   { href: '/lo/results', label: 'ຜົນບານ' },
 ];
 

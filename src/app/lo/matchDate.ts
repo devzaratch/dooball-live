@@ -8,6 +8,14 @@ const localDay = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Vientiane', year: 'numeric', month: '2-digit', day: '2-digit',
 });
 
+const localTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Vientiane', hour: '2-digit', minute: '2-digit',
+});
+
+export function vientianeTime(instant: Date) {
+  return localTime.format(instant);
+}
+
 export function vientianeDay(instant: Date) {
   return localDay.format(instant);
 }
