@@ -1,50 +1,37 @@
 'use client';
 
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { Match } from '@/types/football';
 
 export function useRealtimeMatches(initialData: Match[] = []) {
     const [matches, setMatches] = useState<Match[]>(initialData);
     const [loading, setLoading] = useState(initialData.length === 0);
-    const isMountedRef = useRef(true);
-
-    const fetchMatches = useCallback(async () => {
-        try {
-            const res = await fetch('/api/matches', {
-                cache: 'no-cache',
-                headers: { 'Accept': 'application/json' },
-            });
-
-            if (!res.ok) return;
-
-            const data = await res.json();
-            if (isMountedRef.current && data?.success && Array.isArray(data.matches)) {
-                setMatches(data.matches);
-            }
-        } catch (err) {
-            console.warn('Matches fetch notice:', err);
-        } finally {
-            if (isMountedRef.current) {
-                setLoading(false);
-            }
-        }
-    }, []);
-
     useEffect(() => {
-        isMountedRef.current = true;
+        let active = true;
+        let pollTimer: ReturnType<typeof setInterval>;
 
-        // 1. Initial immediate fetch
-        const loadInitial = async () => {
-            await fetchMatches();
+        const fetchMatches = async () => {
+            if (!active) return;
+            try {
+                const res = await fetch('/api/matches', {
+                    cache: 'no-cache',
+                    headers: { Accept: 'application/json' },
+                });
+
+                if (!res.ok) return;
+                const data = await res.json();
+                if (active && data?.success && Array.isArray(data.matches)) {
+                    setMatches(data.matches);
+                }
+            } catch (err) {
+                console.warn('Matches fetch notice:', err);
+            } finally {
+                if (active) setLoading(false);
+            }
         };
-        loadInitial();
-
-        // 2. Smart Polling Interval (Every 4 seconds when tab is active, 15s when inactive)
-        const intervalTime = 4000;
-        let pollTimer: NodeJS.Timeout;
 
         const startPolling = (ms: number) => {
-            if (pollTimer) clearInterval(pollTimer);
+            clearInterval(pollTimer);
             pollTimer = setInterval(() => {
                 if (document.visibilityState === 'visible') {
                     fetchMatches();
@@ -52,7 +39,8 @@ export function useRealtimeMatches(initialData: Match[] = []) {
             }, ms);
         };
 
-        startPolling(intervalTime);
+        queueMicrotask(fetchMatches);
+        startPolling(4000);
 
         // 3. Handle Visibility Change (Immediate refresh on tab focus)
         const handleVisibilityChange = () => {
@@ -61,18 +49,17 @@ export function useRealtimeMatches(initialData: Match[] = []) {
                 startPolling(4000);
             } else {
                 startPolling(15000);
-
             }
         };
 
         document.addEventListener('visibilitychange', handleVisibilityChange);
 
         return () => {
-            isMountedRef.current = false;
-            if (pollTimer) clearInterval(pollTimer);
+            active = false;
+            clearInterval(pollTimer);
             document.removeEventListener('visibilitychange', handleVisibilityChange);
         };
-    }, [fetchMatches]);
+    }, []);
 
     return { matches, loading };
 }

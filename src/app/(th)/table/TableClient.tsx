@@ -4,30 +4,10 @@ import { useState, useEffect } from 'react';
 import { Trophy, Loader2, ShieldCheck, Activity, Flame } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useRealtimeMatches } from '@/hooks/useRealtimeMatches';
-import { useLiveStandings } from '@/hooks/useLiveStandings';
+import { useLiveStandings, type StandingItem } from '@/hooks/useLiveStandings';
 import TopScorersTable from '@/components/table/TopScorersTable';
 
-interface StandingItem {
-    idStanding: string;
-    intRank: string;
-    idTeam: string;
-    strTeam: string;
-    strBadge: string;
-    idLeague: string;
-    strLeague: string;
-    strSeason: string;
-    strForm?: string;
-    strDescription?: string;
-    intPlayed: string;
-    intWin: string;
-    intLoss: string;
-    intDraw: string;
-    intGoalsFor: string;
-    intGoalsAgainst: string;
-    intGoalDifference: string;
-    intPoints: string;
-    dateUpdated?: string;
-}
+type TableRow = StandingItem & { dateUpdated?: string };
 
 const LEAGUES = [
     { id: '4328', name: 'พรีเมียร์ลีก', fullName: 'พรีเมียร์ลีก อังกฤษ', season: '2026-2027' },
@@ -89,9 +69,9 @@ const THAI_TEAM_NAMES: { [key: string]: string } = {
 
 export default function TableClient() {
     const { t } = useLanguage();
-    const { matches = [] } = useRealtimeMatches();
+    const { matches } = useRealtimeMatches();
     const [selectedLeague, setSelectedLeague] = useState(LEAGUES[0]);
-    const [standings, setStandings] = useState<StandingItem[]>([]);
+    const [standings, setStandings] = useState<TableRow[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
     const [displayLimit, setDisplayLimit] = useState<'TOP10' | 'ALL'>('TOP10');

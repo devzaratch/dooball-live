@@ -84,7 +84,7 @@ const playGoalSound = (isMuted: boolean) => {
 };
 
 export default function GoalNotifier() {
-    const { matches = [] } = useRealtimeMatches([]) || {};
+    const { matches } = useRealtimeMatches();
     const [currentAlert, setCurrentAlert] = useState<GoalAlert | null>(null);
     const [isMuted, setIsMuted] = useState(false);
     const prevScoresRef = useRef<{ [matchId: string]: { home: number; away: number } }>({});

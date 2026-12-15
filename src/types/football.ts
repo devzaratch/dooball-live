@@ -57,6 +57,7 @@ export interface Match {
     status: 'UPCOMING' | 'LIVE' | 'FINISHED';
     currentMinute?: string;
     link?: string;
+    embed_url?: string;
     streamLinks?: StreamLink[];
     backupChannelListed?: boolean;
     h2h?: string[] | Record<string, unknown>[];

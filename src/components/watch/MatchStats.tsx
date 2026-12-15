@@ -333,53 +333,33 @@ export default function MatchStats({ match }: MatchStatsProps) {
             {/* TAB 3: Recent Form Guide */}
             {activeTab === 'FORM' && (
                 <div className="flex flex-col gap-4 pt-1">
-                    {/* Home Team Form */}
-                    <div className="flex flex-col gap-2 p-3.5 rounded-2xl bg-white/[0.03] border border-white/5">
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-amber-400">{homeName} (5 นัดหลังสุด)</span>
-                            <span className="text-[10px] text-slate-500">ผลล่าสุด ➡️ ก่อนหน้า</span>
+                    {[
+                        { side: 'home', name: homeName, form: homeForm, color: 'text-amber-400' },
+                        { side: 'away', name: awayName, form: awayForm, color: 'text-sky-400' },
+                    ].map(({ side, name, form, color }) => (
+                        <div key={side} className="flex flex-col gap-2 p-3.5 rounded-2xl bg-white/[0.03] border border-white/5">
+                            <div className="flex items-center justify-between">
+                                <span className={cn("text-xs font-bold", color)}>{name} (5 นัดหลังสุด)</span>
+                                <span className="text-[10px] text-slate-500">ผลล่าสุด ➡️ ก่อนหน้า</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                {form.map((result, idx) => (
+                                    <div
+                                        key={idx}
+                                        className={cn(
+                                            "w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shadow-md border",
+                                            result === 'W' && "bg-emerald-500/20 text-emerald-400 border-emerald-500/40",
+                                            result === 'D' && "bg-amber-500/20 text-amber-400 border-amber-500/40",
+                                            result === 'L' && "bg-rose-500/20 text-rose-400 border-rose-500/40"
+                                        )}
+                                        title={result === 'W' ? 'ชนะ (Win)' : result === 'D' ? 'เสมอ (Draw)' : 'แพ้ (Loss)'}
+                                    >
+                                        {result}
+                                    </div>
+                                ))}
+                            </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                            {homeForm.map((result, idx) => (
-                                <div
-                                    key={idx}
-                                    className={cn(
-                                        "w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shadow-md border",
-                                        result === 'W' && "bg-emerald-500/20 text-emerald-400 border-emerald-500/40",
-                                        result === 'D' && "bg-amber-500/20 text-amber-400 border-amber-500/40",
-                                        result === 'L' && "bg-rose-500/20 text-rose-400 border-rose-500/40"
-                                    )}
-                                    title={result === 'W' ? 'ชนะ (Win)' : result === 'D' ? 'เสมอ (Draw)' : 'แพ้ (Loss)'}
-                                >
-                                    {result}
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Away Team Form */}
-                    <div className="flex flex-col gap-2 p-3.5 rounded-2xl bg-white/[0.03] border border-white/5">
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-sky-400">{awayName} (5 นัดหลังสุด)</span>
-                            <span className="text-[10px] text-slate-500">ผลล่าสุด ➡️ ก่อนหน้า</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            {awayForm.map((result, idx) => (
-                                <div
-                                    key={idx}
-                                    className={cn(
-                                        "w-8 h-8 rounded-xl flex items-center justify-center font-bold text-xs shadow-md border",
-                                        result === 'W' && "bg-emerald-500/20 text-emerald-400 border-emerald-500/40",
-                                        result === 'D' && "bg-amber-500/20 text-amber-400 border-amber-500/40",
-                                        result === 'L' && "bg-rose-500/20 text-rose-400 border-rose-500/40"
-                                    )}
-                                    title={result === 'W' ? 'ชนะ (Win)' : result === 'D' ? 'เสมอ (Draw)' : 'แพ้ (Loss)'}
-                                >
-                                    {result}
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+                    ))}
                 </div>
             )}
         </div>

@@ -54,7 +54,7 @@ const THAI_NAMES_MAP: { [key: string]: string } = {
 };
 
 export default function HomePage() {
-  const { matches = [], loading } = useRealtimeMatches([]) || {};
+  const { matches, loading } = useRealtimeMatches();
   const { isMatchFavorite } = useFavoriteTeams();
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'LIVE' | 'TODAY' | 'FAVORITES' | 'WATCH'>('ALL');
   const [selectedDate, setSelectedDate] = useState<string>('ALL');
@@ -92,16 +92,10 @@ export default function HomePage() {
       .catch(() => {});
   }, []);
 
-  // เลือก Hero Featured Match (คู่เด็ดประจำวัน / คู่ที่ LIVE อยู่)
-  const featuredMatch = useMemo(() => {
-    if (!matches || matches.length === 0) return null;
-    const liveMatch = matches.find((m) => m.status === 'LIVE');
-    return liveMatch || matches[0];
-  }, [matches]);
+  const featuredMatch = useMemo(() => matches.find((m) => m.status === 'LIVE') ?? matches[0], [matches]);
 
   // ดึงรายการวันที่ทั้งหมดที่มีสำหรับแท็บฟิลเตอร์
   const uniqueDates = useMemo(() => {
-    if (!matches) return [];
     const dates = matches
       .map((m) => m.date)
       .filter((d): d is string => Boolean(d));
@@ -110,7 +104,6 @@ export default function HomePage() {
 
   // ดึงรายการลีกที่มีทั้งหมดสำหรับแท็บฟิลเตอร์
   const uniqueLeagues = useMemo(() => {
-    if (!matches) return [];
     const leagues = matches
       .map((m) => m.league?.name)
       .filter((name): name is string => Boolean(name));
@@ -119,6 +112,7 @@ export default function HomePage() {
 
   // กรองรายการแข่งขันตามเงื่อนไขต่างๆ
   const filteredMatches = useMemo(() => {
+    const search = searchTerm.toLowerCase();
     return matches.filter((m) => {
       // Filter สถานะ (ทั้งหมด, LIVE, ตารางวันนี้, ทีมโปรด)
       const matchesStatus =
@@ -141,7 +135,6 @@ export default function HomePage() {
       const awayName = m.awayTeam?.name?.toLowerCase() || '';
       const leagueName = m.league?.name?.toLowerCase() || '';
       const matchDateStr = m.date?.toLowerCase() || '';
-      const search = searchTerm.toLowerCase();
 
       const matchesSearch =
         !search ||
@@ -156,19 +149,14 @@ export default function HomePage() {
 
   // จัดกลุ่มแมตช์ตาม "วันที่" ➔ ตาม "ชื่อลีก" (Hierarchical Grouping)
   const groupedByDateAndLeague = useMemo(() => {
-    const dateGroups: { [date: string]: { [league: string]: Match[] } } = {};
+    const dateGroups: Record<string, Record<string, Match[]>> = Object.create(null);
 
     filteredMatches.forEach((match) => {
       const matchDate = match.date || 'โปรแกรมถ่ายทอดสด';
       const leagueName = match.league?.name || 'รายการแข่งขันทั่วไป';
 
-      if (!dateGroups[matchDate]) {
-        dateGroups[matchDate] = {};
-      }
-      if (!dateGroups[matchDate][leagueName]) {
-        dateGroups[matchDate][leagueName] = [];
-      }
-      dateGroups[matchDate][leagueName].push(match);
+      const leagues = dateGroups[matchDate] ??= Object.create(null);
+      (leagues[leagueName] ??= []).push(match);
     });
 
     return dateGroups;

@@ -134,45 +134,29 @@ export default function SeoMatchPreview({ match }: SeoMatchPreviewProps) {
                         สถิติผลงาน 5 นัดหลังสุดของทั้งสองทีม (H2H)
                     </span>
                     <div className="flex flex-col sm:flex-row gap-3">
-                        {/* Home Team Form */}
-                        <div className="flex-1 p-3 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
-                            <span className="font-bold text-slate-200 truncate">{homeName}</span>
-                            <div className="flex items-center gap-1 shrink-0">
-                                {(match.h2hHome || getTeamForm(homeName)).map((res: string, idx: number) => (
-                                    <span
-                                        key={idx}
-                                        className={`w-5 h-5 rounded text-[10px] font-black flex items-center justify-center border ${res === 'W'
-                                            ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
-                                            : res === 'D'
-                                                ? 'bg-amber-500/20 text-amber-400 border-amber-500/40'
-                                                : 'bg-rose-500/20 text-rose-400 border-rose-500/40'
-                                            }`}
-                                    >
-                                        {res}
-                                    </span>
-                                ))}
+                        {[
+                            { side: 'home', name: homeName, form: match.h2hHome || getTeamForm(homeName) },
+                            { side: 'away', name: awayName, form: match.h2hAway || getTeamForm(awayName, 2) },
+                        ].map(({ side, name, form }) => (
+                            <div key={side} className="flex-1 p-3 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
+                                <span className="font-bold text-slate-200 truncate">{name}</span>
+                                <div className="flex items-center gap-1 shrink-0">
+                                    {form.map((res: string, idx: number) => (
+                                        <span
+                                            key={idx}
+                                            className={`w-5 h-5 rounded text-[10px] font-black flex items-center justify-center border ${res === 'W'
+                                                ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
+                                                : res === 'D'
+                                                    ? 'bg-amber-500/20 text-amber-400 border-amber-500/40'
+                                                    : 'bg-rose-500/20 text-rose-400 border-rose-500/40'
+                                                }`}
+                                        >
+                                            {res}
+                                        </span>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
-
-                        {/* Away Team Form */}
-                        <div className="flex-1 p-3 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between">
-                            <span className="font-bold text-slate-200 truncate">{awayName}</span>
-                            <div className="flex items-center gap-1 shrink-0">
-                                {(match.h2hAway || getTeamForm(awayName, 2)).map((res: string, idx: number) => (
-                                    <span
-                                        key={idx}
-                                        className={`w-5 h-5 rounded text-[10px] font-black flex items-center justify-center border ${res === 'W'
-                                            ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
-                                            : res === 'D'
-                                                ? 'bg-amber-500/20 text-amber-400 border-amber-500/40'
-                                                : 'bg-rose-500/20 text-rose-400 border-rose-500/40'
-                                            }`}
-                                    >
-                                        {res}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
+                        ))}
                     </div>
                 </div>
             </div>

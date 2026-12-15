@@ -7,7 +7,7 @@ import { Match } from '@/types/football';
 import { BellRing, X, Radio, ChevronRight } from 'lucide-react';
 
 export default function MatchReminderNotifier() {
-    const { matches = [] } = useRealtimeMatches([]) || {};
+    const { matches } = useRealtimeMatches();
     const [liveReminders, setLiveReminders] = useState<Match[]>([]);
     const [dismissedIds, setDismissedIds] = useState<string[]>([]);
 

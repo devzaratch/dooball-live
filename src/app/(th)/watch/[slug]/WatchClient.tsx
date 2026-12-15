@@ -30,7 +30,7 @@ const PlayerOfMatchModal = dynamic(() => import('@/components/watch/PlayerOfMatc
 type MobileTab = 'CHAT' | 'STATS' | 'MATCHES' | 'INFO';
 
 export default function WatchClient({ slug }: { slug: string }) {
-    const { matches = [], loading } = useRealtimeMatches([]) || {};
+    const { matches, loading } = useRealtimeMatches();
     const locale = useLanguage().lang === 'la' ? 'lo' : 'th';
     const [activeStream, setActiveStream] = useState<StreamLink | null>(null);
     const [adminBackupStream, setAdminBackupStream] = useState<StreamLink | null>(null);
@@ -142,6 +142,24 @@ export default function WatchClient({ slug }: { slug: string }) {
             setActiveStream(effectiveStreamLinks[nextIndex]);
         }
     };
+
+    const highlight = highlightVideoId ? (
+        <iframe
+            src={`https://www.youtube.com/embed/${highlightVideoId}?rel=0`}
+            title={`ไฮไลท์ ${currentMatch?.homeTeam?.name} พบ ${currentMatch?.awayTeam?.name}`}
+            className="w-full h-full border-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+        />
+    ) : (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-4">
+            <Film className="w-8 h-8 text-slate-600" />
+            <p className="text-xs text-slate-400">คู่นี้ยังไม่มีคลิปไฮไลท์</p>
+            <Link href="/highlights" className="px-4 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-400 text-xs font-bold hover:bg-rose-500/30 transition-colors">
+                ดูไฮไลท์คู่อื่น
+            </Link>
+        </div>
+    );
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr_340px] gap-5 p-3 md:p-6 pb-24 md:pb-6 max-w-[1600px] mx-auto min-h-screen font-sans">
@@ -384,23 +402,7 @@ export default function WatchClient({ slug }: { slug: string }) {
                                             </div>
                                         </div>
                                         <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-black border border-white/10">
-                                            {highlightVideoId ? (
-                                                <iframe
-                                                    src={`https://www.youtube.com/embed/${highlightVideoId}?rel=0`}
-                                                    title={`ไฮไลท์ ${currentMatch.homeTeam?.name} พบ ${currentMatch.awayTeam?.name}`}
-                                                    className="w-full h-full border-0"
-                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                                    allowFullScreen
-                                                />
-                                            ) : (
-                                                <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-4">
-                                                    <Film className="w-8 h-8 text-slate-600" />
-                                                    <p className="text-xs text-slate-400">คู่นี้ยังไม่มีคลิปไฮไลท์</p>
-                                                    <Link href="/highlights" className="px-4 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-400 text-xs font-bold hover:bg-rose-500/30 transition-colors">
-                                                        ดูไฮไลท์คู่อื่น
-                                                    </Link>
-                                                </div>
-                                            )}
+                                            {highlight}
                                         </div>
                                     </div>
 
@@ -441,23 +443,7 @@ export default function WatchClient({ slug }: { slug: string }) {
                                 </div>
 
                                 <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-black border border-white/10 shadow-inner">
-                                    {highlightVideoId ? (
-                                        <iframe
-                                            src={`https://www.youtube.com/embed/${highlightVideoId}?rel=0`}
-                                            title={`ไฮไลท์ ${currentMatch.homeTeam?.name} พบ ${currentMatch.awayTeam?.name}`}
-                                            className="w-full h-full border-0"
-                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                            allowFullScreen
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-4">
-                                            <Film className="w-8 h-8 text-slate-600" />
-                                            <p className="text-xs text-slate-400">คู่นี้ยังไม่มีคลิปไฮไลท์</p>
-                                            <Link href="/highlights" className="px-4 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-400 text-xs font-bold hover:bg-rose-500/30 transition-colors">
-                                                ดูไฮไลท์คู่อื่น
-                                            </Link>
-                                        </div>
-                                    )}
+                                    {highlight}
                                 </div>
                             </div>
 

@@ -2,14 +2,8 @@
 
 import { Activity, ShieldAlert, Award, UserCheck } from 'lucide-react';
 
-export interface MatchEvent {
-    id?: string;
-    minute: number;
-    team: 'home' | 'away';
-    type: 'goal' | 'yellow_card' | 'red_card' | 'sub';
-    player: string;
-    assistOrSub?: string;
-}
+import type { MatchEvent } from '@/types/football';
+export type { MatchEvent } from '@/types/football';
 
 interface MatchEventsTimelineProps {
     events?: MatchEvent[];

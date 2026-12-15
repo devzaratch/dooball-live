@@ -1,22 +1,9 @@
 import { NextResponse } from 'next/server';
 import { checkRateLimit } from '@/lib/rateLimit';
 
-export interface ApiNewsArticle {
-    id: string;
-    slug: string;
-    title: string;
-    summary: string;
-    content: string[];
-    category: 'ข่าวพรีเมียร์ลีก' | 'ข่าวซื้อขาย' | 'สรุปผลบอล' | 'ยูฟ่าแชมเปียนส์ลีก' | 'ลาลีกา';
-    team?: string;
-    image: string;
-    author: string;
-    date: string;
-    views: number;
-    readTime: string;
-    link: string;
-    isFeatured?: boolean;
-}
+import type { NewsArticle } from '@/types/news';
+
+export type ApiNewsArticle = NewsArticle & { link: string };
 
 export async function GET(request: Request) {
     const ip = request?.headers?.get('x-forwarded-for') || '127.0.0.1';

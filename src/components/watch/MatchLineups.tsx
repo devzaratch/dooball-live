@@ -15,6 +15,48 @@ export interface Player {
     pos: 'GK' | 'DEF' | 'MID' | 'FWD';
 }
 
+const cityLineup: Player[] = [
+    { number: 31, name: 'เอแดร์ซอน', pos: 'GK' },
+    { number: 82, name: 'ริโก ลูอิส', pos: 'DEF' },
+    { number: 25, name: 'มานูเอล อคานจี', pos: 'DEF' },
+    { number: 3, name: 'รูเบน ดิอาส', pos: 'DEF' },
+    { number: 24, name: 'ยอสโก กวาร์ดิโอล', pos: 'DEF' },
+    { number: 16, name: 'โรดรี้', pos: 'MID' },
+    { number: 8, name: 'มาเตโอ โควาซิช', pos: 'MID' },
+    { number: 17, name: 'เควิน เดอ บรอยน์ (C)', pos: 'MID' },
+    { number: 20, name: 'แบร์นาร์โด ซิลวา', pos: 'FWD' },
+    { number: 9, name: 'เออร์ลิง ฮาลันด์', pos: 'FWD' },
+    { number: 47, name: 'ฟิล โฟเดน', pos: 'FWD' },
+];
+
+const unitedLineup: Player[] = [
+    { number: 24, name: 'อ็องเดร โอนาน่า', pos: 'GK' },
+    { number: 3, name: 'นุสแซร์ มาซราอุย', pos: 'DEF' },
+    { number: 4, name: 'มัทไธจ์ส เดอ ลิกต์', pos: 'DEF' },
+    { number: 6, name: 'ลิซานโดร มาร์ติเนซ', pos: 'DEF' },
+    { number: 20, name: 'ดิโอโก ดาโลต์', pos: 'DEF' },
+    { number: 18, name: 'คาเซมิโร่', pos: 'MID' },
+    { number: 37, name: 'ค็อบบี้ เมนู', pos: 'MID' },
+    { number: 8, name: 'บรูโน่ แฟร์นันเดส (C)', pos: 'MID' },
+    { number: 17, name: 'อเลฮานโดร การ์นาโช่', pos: 'FWD' },
+    { number: 11, name: 'โจชัว เซิร์กซี', pos: 'FWD' },
+    { number: 10, name: 'มาร์คัส แรชฟอร์ด', pos: 'FWD' },
+];
+
+const barcelonaLineup: Player[] = [
+    { number: 1, name: 'มาร์ค-อันเดร แทร์ สเตเก้น', pos: 'GK' },
+    { number: 23, name: 'ฌูลส์ กุนเด้', pos: 'DEF' },
+    { number: 2, name: 'เปา กูบาร์ซี่', pos: 'DEF' },
+    { number: 5, name: 'อินญิโก้ มาร์ติเนซ', pos: 'DEF' },
+    { number: 3, name: 'อเลฮานโดร บัลเด้', pos: 'DEF' },
+    { number: 17, name: 'มาร์ค กาซาโด้', pos: 'MID' },
+    { number: 8, name: 'เปดรี้', pos: 'MID' },
+    { number: 20, name: 'ดานี่ โอลโม่', pos: 'MID' },
+    { number: 19, name: 'ลามีน ยามาล', pos: 'FWD' },
+    { number: 9, name: 'โรเบิร์ต เลวานดอฟสกี้', pos: 'FWD' },
+    { number: 11, name: 'ราฟินญ่า', pos: 'FWD' },
+];
+
 const KNOWN_SQUADS: { [key: string]: Player[] } = {
     'ลิเวอร์พูล': [
         { number: 1, name: 'อลิสซอน เบ็คเกอร์', pos: 'GK' },
@@ -42,58 +84,10 @@ const KNOWN_SQUADS: { [key: string]: Player[] } = {
         { number: 29, name: 'ไค ฮาแวร์ตซ์', pos: 'FWD' },
         { number: 11, name: 'กาเบรียล มาร์ติเนลลี', pos: 'FWD' },
     ],
-    'แมนเชสเตอร์ ซิตี้': [
-        { number: 31, name: 'เอแดร์ซอน', pos: 'GK' },
-        { number: 82, name: 'ริโก ลูอิส', pos: 'DEF' },
-        { number: 25, name: 'มานูเอล อคานจี', pos: 'DEF' },
-        { number: 3, name: 'รูเบน ดิอาส', pos: 'DEF' },
-        { number: 24, name: 'ยอสโก กวาร์ดิโอล', pos: 'DEF' },
-        { number: 16, name: 'โรดรี้', pos: 'MID' },
-        { number: 8, name: 'มาเตโอ โควาซิช', pos: 'MID' },
-        { number: 17, name: 'เควิน เดอ บรอยน์ (C)', pos: 'MID' },
-        { number: 20, name: 'แบร์นาร์โด ซิลวา', pos: 'FWD' },
-        { number: 9, name: 'เออร์ลิง ฮาลันด์', pos: 'FWD' },
-        { number: 47, name: 'ฟิล โฟเดน', pos: 'FWD' },
-    ],
-    'แมนฯ ซิตี้': [
-        { number: 31, name: 'เอแดร์ซอน', pos: 'GK' },
-        { number: 82, name: 'ริโก ลูอิส', pos: 'DEF' },
-        { number: 25, name: 'มานูเอล อคานจี', pos: 'DEF' },
-        { number: 3, name: 'รูเบน ดิอาส', pos: 'DEF' },
-        { number: 24, name: 'ยอสโก กวาร์ดิโอล', pos: 'DEF' },
-        { number: 16, name: 'โรดรี้', pos: 'MID' },
-        { number: 8, name: 'มาเตโอ โควาซิช', pos: 'MID' },
-        { number: 17, name: 'เควิน เดอ บรอยน์ (C)', pos: 'MID' },
-        { number: 20, name: 'แบร์นาร์โด ซิลวา', pos: 'FWD' },
-        { number: 9, name: 'เออร์ลิง ฮาลันด์', pos: 'FWD' },
-        { number: 47, name: 'ฟิล โฟเดน', pos: 'FWD' },
-    ],
-    'แมนเชสเตอร์ ยูไนเต็ด': [
-        { number: 24, name: 'อ็องเดร โอนาน่า', pos: 'GK' },
-        { number: 3, name: 'นุสแซร์ มาซราอุย', pos: 'DEF' },
-        { number: 4, name: 'มัทไธจ์ส เดอ ลิกต์', pos: 'DEF' },
-        { number: 6, name: 'ลิซานโดร มาร์ติเนซ', pos: 'DEF' },
-        { number: 20, name: 'ดิโอโก ดาโลต์', pos: 'DEF' },
-        { number: 18, name: 'คาเซมิโร่', pos: 'MID' },
-        { number: 37, name: 'ค็อบบี้ เมนู', pos: 'MID' },
-        { number: 8, name: 'บรูโน่ แฟร์นันเดส (C)', pos: 'MID' },
-        { number: 17, name: 'อเลฮานโดร การ์นาโช่', pos: 'FWD' },
-        { number: 11, name: 'โจชัว เซิร์กซี', pos: 'FWD' },
-        { number: 10, name: 'มาร์คัส แรชฟอร์ด', pos: 'FWD' },
-    ],
-    'แมนฯ ยูไนเต็ด': [
-        { number: 24, name: 'อ็องเดร โอนาน่า', pos: 'GK' },
-        { number: 3, name: 'นุสแซร์ มาซราอุย', pos: 'DEF' },
-        { number: 4, name: 'มัทไธจ์ส เดอ ลิกต์', pos: 'DEF' },
-        { number: 6, name: 'ลิซานโดร มาร์ติเนซ', pos: 'DEF' },
-        { number: 20, name: 'ดิโอโก ดาโลต์', pos: 'DEF' },
-        { number: 18, name: 'คาเซมิโร่', pos: 'MID' },
-        { number: 37, name: 'ค็อบบี้ เมนู', pos: 'MID' },
-        { number: 8, name: 'บรูโน่ แฟร์นันเดส (C)', pos: 'MID' },
-        { number: 17, name: 'อเลฮานโดร การ์นาโช่', pos: 'FWD' },
-        { number: 11, name: 'โจชัว เซิร์กซี', pos: 'FWD' },
-        { number: 10, name: 'มาร์คัส แรชฟอร์ด', pos: 'FWD' },
-    ],
+    'แมนเชสเตอร์ ซิตี้': cityLineup,
+    'แมนฯ ซิตี้': cityLineup,
+    'แมนเชสเตอร์ ยูไนเต็ด': unitedLineup,
+    'แมนฯ ยูไนเต็ด': unitedLineup,
     'เชลซี': [
         { number: 1, name: 'โรเบิร์ต ซานเชซ', pos: 'GK' },
         { number: 27, name: 'มาโล กุสโต้', pos: 'DEF' },
@@ -120,35 +114,41 @@ const KNOWN_SQUADS: { [key: string]: Player[] } = {
         { number: 9, name: 'คีเลียน เอ็มบัปเป้', pos: 'FWD' },
         { number: 7, name: 'วินิซิอุส จูเนียร์', pos: 'FWD' },
     ],
-    'บาร์เซโลน่า': [
-        { number: 1, name: 'มาร์ค-อันเดร แทร์ สเตเก้น', pos: 'GK' },
-        { number: 23, name: 'ฌูลส์ กุนเด้', pos: 'DEF' },
-        { number: 2, name: 'เปา กูบาร์ซี่', pos: 'DEF' },
-        { number: 5, name: 'อินญิโก้ มาร์ติเนซ', pos: 'DEF' },
-        { number: 3, name: 'อเลฮานโดร บัลเด้', pos: 'DEF' },
-        { number: 17, name: 'มาร์ค กาซาโด้', pos: 'MID' },
-        { number: 8, name: 'เปดรี้', pos: 'MID' },
-        { number: 20, name: 'ดานี่ โอลโม่', pos: 'MID' },
-        { number: 19, name: 'ลามีน ยามาล', pos: 'FWD' },
-        { number: 9, name: 'โรเบิร์ต เลวานดอฟสกี้', pos: 'FWD' },
-        { number: 11, name: 'ราฟินญ่า', pos: 'FWD' },
-    ],
-    'บาร์เซโลนา': [
-        { number: 1, name: 'มาร์ค-อันเดร แทร์ สเตเก้น', pos: 'GK' },
-        { number: 23, name: 'ฌูลส์ กุนเด้', pos: 'DEF' },
-        { number: 2, name: 'เปา กูบาร์ซี่', pos: 'DEF' },
-        { number: 5, name: 'อินญิโก้ มาร์ติเนซ', pos: 'DEF' },
-        { number: 3, name: 'อเลฮานโดร บัลเด้', pos: 'DEF' },
-        { number: 17, name: 'มาร์ค กาซาโด้', pos: 'MID' },
-        { number: 8, name: 'เปดรี้', pos: 'MID' },
-        { number: 20, name: 'ดานี่ โอลโม่', pos: 'MID' },
-        { number: 19, name: 'ลามีน ยามาล', pos: 'FWD' },
-        { number: 9, name: 'โรเบิร์ต เลวานดอฟสกี้', pos: 'FWD' },
-        { number: 11, name: 'ราฟินญ่า', pos: 'FWD' },
-    ],
+    'บาร์เซโลน่า': barcelonaLineup,
+    'บาร์เซโลนา': barcelonaLineup,
 };
 
 // ฐานข้อมูลตัวสำรอง (Substitutes)
+const citySubs: Player[] = [
+    { number: 18, name: 'สเตฟาน ออร์เตก้า', pos: 'GK' },
+    { number: 6, name: 'นาธาน อาเก้', pos: 'DEF' },
+    { number: 5, name: 'จอห์น สโตนส์', pos: 'DEF' },
+    { number: 27, name: 'มาเธอุส นูเนส', pos: 'MID' },
+    { number: 19, name: 'อิลคาย กุนโดกัน', pos: 'MID' },
+    { number: 11, name: 'เฌเรมี่ โดกู', pos: 'FWD' },
+    { number: 26, name: 'ซาวินโญ่', pos: 'FWD' },
+];
+
+const unitedSubs: Player[] = [
+    { number: 1, name: 'อัลทาย บายินดีร์', pos: 'GK' },
+    { number: 5, name: 'แฮร์รี่ แม็กไกวร์', pos: 'DEF' },
+    { number: 23, name: 'ลุค ชอว์', pos: 'DEF' },
+    { number: 14, name: 'คริสเตียน อีริคเซ่น', pos: 'MID' },
+    { number: 25, name: 'มานูเอล อูการ์เต้', pos: 'MID' },
+    { number: 16, name: 'อาหมัด ดิยัลโล่', pos: 'FWD' },
+    { number: 9, name: 'ราสมุส ฮอยลุนด์', pos: 'FWD' },
+];
+
+const barcelonaSubs: Player[] = [
+    { number: 13, name: 'อินญากี้ เปนญ่า', pos: 'GK' },
+    { number: 24, name: 'เอริค การ์เซีย', pos: 'DEF' },
+    { number: 35, name: 'เคราร์ด มาร์ติน', pos: 'DEF' },
+    { number: 21, name: 'เฟรงกี้ เดอ ยอง', pos: 'MID' },
+    { number: 14, name: 'ปาโบล ตอร์เร่', pos: 'MID' },
+    { number: 7, name: 'เฟร์ราน ตอร์เรส', pos: 'FWD' },
+    { number: 10, name: 'อันซู ฟาติ', pos: 'FWD' },
+];
+
 const KNOWN_SUBS: { [key: string]: Player[] } = {
     'ลิเวอร์พูล': [
         { number: 62, name: 'ควีวิน เคลเลเฮอร์', pos: 'GK' },
@@ -168,42 +168,10 @@ const KNOWN_SUBS: { [key: string]: Player[] } = {
         { number: 19, name: 'เลอันโดร ทรอสซาร์', pos: 'FWD' },
         { number: 30, name: 'ราฮีม สเตอร์ลิง', pos: 'FWD' },
     ],
-    'แมนฯ ซิตี้': [
-        { number: 18, name: 'สเตฟาน ออร์เตก้า', pos: 'GK' },
-        { number: 6, name: 'นาธาน อาเก้', pos: 'DEF' },
-        { number: 5, name: 'จอห์น สโตนส์', pos: 'DEF' },
-        { number: 27, name: 'มาเธอุส นูเนส', pos: 'MID' },
-        { number: 19, name: 'อิลคาย กุนโดกัน', pos: 'MID' },
-        { number: 11, name: 'เฌเรมี่ โดกู', pos: 'FWD' },
-        { number: 26, name: 'ซาวินโญ่', pos: 'FWD' },
-    ],
-    'แมนเชสเตอร์ ซิตี้': [
-        { number: 18, name: 'สเตฟาน ออร์เตก้า', pos: 'GK' },
-        { number: 6, name: 'นาธาน อาเก้', pos: 'DEF' },
-        { number: 5, name: 'จอห์น สโตนส์', pos: 'DEF' },
-        { number: 27, name: 'มาเธอุส นูเนส', pos: 'MID' },
-        { number: 19, name: 'อิลคาย กุนโดกัน', pos: 'MID' },
-        { number: 11, name: 'เฌเรมี่ โดกู', pos: 'FWD' },
-        { number: 26, name: 'ซาวินโญ่', pos: 'FWD' },
-    ],
-    'แมนเชสเตอร์ ยูไนเต็ด': [
-        { number: 1, name: 'อัลทาย บายินดีร์', pos: 'GK' },
-        { number: 5, name: 'แฮร์รี่ แม็กไกวร์', pos: 'DEF' },
-        { number: 23, name: 'ลุค ชอว์', pos: 'DEF' },
-        { number: 14, name: 'คริสเตียน อีริคเซ่น', pos: 'MID' },
-        { number: 25, name: 'มานูเอล อูการ์เต้', pos: 'MID' },
-        { number: 16, name: 'อาหมัด ดิยัลโล่', pos: 'FWD' },
-        { number: 9, name: 'ราสมุส ฮอยลุนด์', pos: 'FWD' },
-    ],
-    'แมนฯ ยูไนเต็ด': [
-        { number: 1, name: 'อัลทาย บายินดีร์', pos: 'GK' },
-        { number: 5, name: 'แฮร์รี่ แม็กไกวร์', pos: 'DEF' },
-        { number: 23, name: 'ลุค ชอว์', pos: 'DEF' },
-        { number: 14, name: 'คริสเตียน อีริคเซ่น', pos: 'MID' },
-        { number: 25, name: 'มานูเอล อูการ์เต้', pos: 'MID' },
-        { number: 16, name: 'อาหมัด ดิยัลโล่', pos: 'FWD' },
-        { number: 9, name: 'ราสมุส ฮอยลุนด์', pos: 'FWD' },
-    ],
+    'แมนฯ ซิตี้': citySubs,
+    'แมนเชสเตอร์ ซิตี้': citySubs,
+    'แมนเชสเตอร์ ยูไนเต็ด': unitedSubs,
+    'แมนฯ ยูไนเต็ด': unitedSubs,
     'เชลซี': [
         { number: 12, name: 'ฟิลิป ยอร์เกนเซ่น', pos: 'GK' },
         { number: 4, name: 'โทซิน อดาราบิโอโย่', pos: 'DEF' },
@@ -222,24 +190,8 @@ const KNOWN_SUBS: { [key: string]: Player[] } = {
         { number: 21, name: 'บราฮิม ดิอาซ', pos: 'FWD' },
         { number: 16, name: 'เอ็นดริค', pos: 'FWD' },
     ],
-    'บาร์เซโลนา': [
-        { number: 13, name: 'อินญากี้ เปนญ่า', pos: 'GK' },
-        { number: 24, name: 'เอริค การ์เซีย', pos: 'DEF' },
-        { number: 35, name: 'เคราร์ด มาร์ติน', pos: 'DEF' },
-        { number: 21, name: 'เฟรงกี้ เดอ ยอง', pos: 'MID' },
-        { number: 14, name: 'ปาโบล ตอร์เร่', pos: 'MID' },
-        { number: 7, name: 'เฟร์ราน ตอร์เรส', pos: 'FWD' },
-        { number: 10, name: 'อันซู ฟาติ', pos: 'FWD' },
-    ],
-    'บาร์เซโลน่า': [
-        { number: 13, name: 'อินญากี้ เปนญ่า', pos: 'GK' },
-        { number: 24, name: 'เอริค การ์เซีย', pos: 'DEF' },
-        { number: 35, name: 'เคราร์ด มาร์ติน', pos: 'DEF' },
-        { number: 21, name: 'เฟรงกี้ เดอ ยอง', pos: 'MID' },
-        { number: 14, name: 'ปาโบล ตอร์เร่', pos: 'MID' },
-        { number: 7, name: 'เฟร์ราน ตอร์เรส', pos: 'FWD' },
-        { number: 10, name: 'อันซู ฟาติ', pos: 'FWD' },
-    ],
+    'บาร์เซโลนา': barcelonaSubs,
+    'บาร์เซโลน่า': barcelonaSubs,
 };
 
 // ฐานข้อมูลผู้จัดการทีม (Coaches)
@@ -256,12 +208,14 @@ const KNOWN_COACHES: { [key: string]: string } = {
     'บาร์เซโลน่า': 'ฮันซี่ ฟลิค (Hansi Flick)',
 };
 
+function findTeamData<T>(table: Record<string, T>, teamName: string) {
+    const key = Object.keys(table).find((name) => teamName.includes(name) || name.includes(teamName));
+    return key === undefined ? undefined : table[key];
+}
+
 function getTeamLineup(teamName: string, isHome: boolean): Player[] {
-    for (const key of Object.keys(KNOWN_SQUADS)) {
-        if (teamName.includes(key) || key.includes(teamName)) {
-            return KNOWN_SQUADS[key];
-        }
-    }
+    const known = findTeamData(KNOWN_SQUADS, teamName);
+    if (known !== undefined) return known;
 
     const prefix = isHome ? 'ผู้เล่นเหย้า' : 'ผู้เล่นเยือน';
     return [
@@ -280,11 +234,8 @@ function getTeamLineup(teamName: string, isHome: boolean): Player[] {
 }
 
 function getTeamSubs(teamName: string): Player[] {
-    for (const key of Object.keys(KNOWN_SUBS)) {
-        if (teamName.includes(key) || key.includes(teamName)) {
-            return KNOWN_SUBS[key];
-        }
-    }
+    const known = findTeamData(KNOWN_SUBS, teamName);
+    if (known !== undefined) return known;
 
     return [
         { number: 12, name: `ผู้รักษาประตูสำรอง`, pos: 'GK' },
@@ -298,11 +249,8 @@ function getTeamSubs(teamName: string): Player[] {
 }
 
 function getTeamCoach(teamName: string): string {
-    for (const key of Object.keys(KNOWN_COACHES)) {
-        if (teamName.includes(key) || key.includes(teamName)) {
-            return KNOWN_COACHES[key];
-        }
-    }
+    const known = findTeamData(KNOWN_COACHES, teamName);
+    if (known !== undefined) return known;
     return `หัวหน้าผู้ฝึกสอน (${teamName})`;
 }
 

@@ -237,51 +237,40 @@ export default function LiveChat({ matchId, homeTeamName, awayTeamName }: LiveCh
             }
         }).catch(() => {});
 
-        let unsubscribeAdded: Unsubscribe | null = null;
-        let unsubscribeRemoved: Unsubscribe | null = null;
-        let unsubscribeNotice: Unsubscribe | null = null;
+        const subscriptions: Unsubscribe[] = [];
 
         try {
-            unsubscribeAdded = onChildAdded(
-                chatRef,
-                (snapshot: DataSnapshot) => {
-                    const data = snapshot.val();
-                    if (data) {
-                        setMessages((prev) => {
-                            if (prev.some((m) => m.id === snapshot.key)) return prev;
-                            return [...prev, {
-                                id: snapshot.key as string,
-                                userId: data.userId,
-                                text: data.text,
-                                user: data.user,
-                                clubBadge: data.clubBadge,
-                                timestamp: data.timestamp,
-                                isAdmin: data.isAdmin,
-                                role: data.role,
-                            }];
-                        });
-                    }
-                }
-            );
+            subscriptions.push(onChildAdded(chatRef, (snapshot: DataSnapshot) => {
+                const data = snapshot.val();
+                if (!data) return;
+                setMessages((prev) => {
+                    if (prev.some((m) => m.id === snapshot.key)) return prev;
+                    return [...prev, {
+                        id: snapshot.key as string,
+                        userId: data.userId,
+                        text: data.text,
+                        user: data.user,
+                        clubBadge: data.clubBadge,
+                        timestamp: data.timestamp,
+                        isAdmin: data.isAdmin,
+                        role: data.role,
+                    }];
+                });
+            }));
 
-            unsubscribeRemoved = onChildRemoved(chatRef, (snapshot: DataSnapshot) => {
+            subscriptions.push(onChildRemoved(chatRef, (snapshot: DataSnapshot) => {
                 const removedId = snapshot.key;
                 setMessages((prev) => prev.filter((m) => m.id !== removedId));
-            });
+            }));
 
-            unsubscribeNotice = onValue(noticeRef, (snapshot) => {
-                const val = snapshot.val();
-                setPinnedNotice(val?.text || null);
-            });
+            subscriptions.push(onValue(noticeRef, (snapshot) => {
+                setPinnedNotice(snapshot.val()?.text || null);
+            }));
         } catch (error) {
             console.error('Firebase Chat Error:', error);
         }
 
-        return () => {
-            if (unsubscribeAdded) unsubscribeAdded();
-            if (unsubscribeRemoved) unsubscribeRemoved();
-            if (unsubscribeNotice) unsubscribeNotice();
-        };
+        return () => subscriptions.forEach((unsubscribe) => unsubscribe());
     }, [matchId]);
 
     const handleClearChat = async () => {

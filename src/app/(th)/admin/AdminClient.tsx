@@ -54,6 +54,14 @@ interface BannedUserItem {
     bannedAt: number;
 }
 
+function postAdminAction(body: { action: string } & Record<string, unknown>) {
+    return fetch('/api/admin/actions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+    });
+}
+
 export default function AdminClient() {
     // 🔐 Auth State
     const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
@@ -71,7 +79,7 @@ export default function AdminClient() {
     const [reportActionStatus, setReportActionStatus] = useState<string | null>(null);
 
     // 💬 Chat Moderation State
-    const { matches = [] } = useRealtimeMatches([]);
+    const { matches } = useRealtimeMatches();
     const [selectedMatchId, setSelectedMatchId] = useState<string>('');
     const [chatMessages, setChatMessages] = useState<ChatLogMessage[]>([]);
     const [searchChat, setSearchChat] = useState('');
@@ -98,6 +106,10 @@ export default function AdminClient() {
     const [scorersForm, setScorersForm] = useState<ScorerItem[]>([]);
     const [scorersStatus, setScorersStatus] = useState<string | null>(null);
 
+    const updateScorer = (index: number, value: Partial<ScorerItem>) => {
+        setScorersForm((players) => players.map((player, i) => i === index ? { ...player, ...value } : player));
+    };
+
     // 🎬 Backup Streams State (จัดการช่องสำรองเฉพาะกิจ)
     const [backupStreams, setBackupStreams] = useState<Record<string, { id?: string; label?: string; url: string; quality?: string; updatedAt?: number }>>({});
     const [editingBackupMatch, setEditingBackupMatch] = useState<{ matchKey: string; matchName: string; currentUrl: string } | null>(null);
@@ -114,11 +126,7 @@ export default function AdminClient() {
         if (!url) return;
         setStreamHealthMap((prev) => ({ ...prev, [url]: { checking: true } }));
         try {
-            const res = await fetch('/api/admin/actions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'check_stream_health', url }),
-            });
+            const res = await postAdminAction({ action: 'check_stream_health', url });
             const data = await res.json();
             setStreamHealthMap((prev) => ({
                 ...prev,
@@ -341,11 +349,7 @@ export default function AdminClient() {
     // 🛠️ Action: เคลียร์รายงานลิงก์เสีย
     const handleClearReport = async (matchId: string, streamId: string) => {
         try {
-            const res = await fetch('/api/admin/actions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'resolve_report', matchId, streamId }),
-            });
+            const res = await postAdminAction({ action: 'resolve_report', matchId, streamId });
             const data = await res.json();
             if (data.success) {
                 setReportActionStatus('เคลียร์สถานะรายงานเรียบร้อยแล้ว');
@@ -361,15 +365,11 @@ export default function AdminClient() {
         if (!editingStream || !newStreamUrl.trim()) return;
 
         try {
-            const res = await fetch('/api/admin/actions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    action: 'replace_stream',
-                    matchId: editingStream.matchId,
-                    streamId: editingStream.streamId,
-                    newUrl: newStreamUrl.trim(),
-                }),
+            const res = await postAdminAction({
+                action: 'replace_stream',
+                matchId: editingStream.matchId,
+                streamId: editingStream.streamId,
+                newUrl: newStreamUrl.trim(),
             });
             const data = await res.json();
 
@@ -389,11 +389,7 @@ export default function AdminClient() {
         if (!selectedMatchId || !msgId) return;
 
         try {
-            await fetch('/api/admin/actions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'delete_chat', matchId: selectedMatchId, messageId: msgId }),
-            });
+            await postAdminAction({ action: 'delete_chat', matchId: selectedMatchId, messageId: msgId });
         } catch (err) {
             console.error('Failed to delete chat message:', err);
         }
@@ -404,11 +400,7 @@ export default function AdminClient() {
         if (!selectedMatchId) return;
         if (confirm('⚠️ คุณแน่ใจหรือไม่ว่าต้องการลบข้อความแชททั้งหมดในคู่นี้?')) {
             try {
-                await fetch('/api/admin/actions', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'clear_chat_room', matchId: selectedMatchId }),
-                });
+                await postAdminAction({ action: 'clear_chat_room', matchId: selectedMatchId });
             } catch (err) {
                 console.error('Failed to clear room chat:', err);
             }
@@ -421,16 +413,12 @@ export default function AdminClient() {
         if (!banningTarget) return;
 
         try {
-            const res = await fetch('/api/admin/actions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    action: 'ban_user',
-                    userId: banningTarget.userId,
-                    userName: banningTarget.userName,
-                    durationMinutes: banDuration,
-                    reason: banReasonInput.trim(),
-                }),
+            const res = await postAdminAction({
+                action: 'ban_user',
+                userId: banningTarget.userId,
+                userName: banningTarget.userName,
+                durationMinutes: banDuration,
+                reason: banReasonInput.trim(),
             });
             const data = await res.json();
             if (data.success) {
@@ -446,11 +434,7 @@ export default function AdminClient() {
     // 🛠️ Action: ปลดแบนผู้ใช้
     const handleUnbanUser = async (userId: string) => {
         try {
-            const res = await fetch('/api/admin/actions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'unban_user', userId }),
-            });
+            const res = await postAdminAction({ action: 'unban_user', userId });
             const data = await res.json();
             if (data.success) {
                 setReportActionStatus(data.message);
@@ -467,13 +451,9 @@ export default function AdminClient() {
         if (!editingBanner) return;
 
         try {
-            const res = await fetch('/api/admin/actions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    action: 'save_banner',
-                    banner: editingBanner,
-                }),
+            const res = await postAdminAction({
+                action: 'save_banner',
+                banner: editingBanner,
             });
             const data = await res.json();
             if (data.success) {
@@ -491,11 +471,7 @@ export default function AdminClient() {
     const handleDeleteBanner = async (bannerId: string) => {
         if (!confirm('คุณต้องการลบแบนเนอร์นี้ใช่หรือไม่?')) return;
         try {
-            const res = await fetch('/api/admin/actions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'delete_banner', bannerId }),
-            });
+            const res = await postAdminAction({ action: 'delete_banner', bannerId });
             const data = await res.json();
             if (data.success) {
                 setReportActionStatus('ลบแบนเนอร์สำเร็จ');
@@ -509,14 +485,10 @@ export default function AdminClient() {
     // 🛠️ Action: สลับเปิด/ปิดแบนเนอร์
     const handleToggleBanner = async (bannerId: string, currentActive: boolean) => {
         try {
-            await fetch('/api/admin/actions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    action: 'toggle_banner',
-                    bannerId,
-                    isActive: !currentActive,
-                }),
+            await postAdminAction({
+                action: 'toggle_banner',
+                bannerId,
+                isActive: !currentActive,
             });
         } catch (err) {
             console.error('Failed to toggle banner:', err);
@@ -526,13 +498,9 @@ export default function AdminClient() {
     // 🛠️ Action: คัดลอกแบนเนอร์เริ่มต้นเข้าสู่ฐานข้อมูล
     const handleSeedDefaultBanners = async () => {
         for (const b of defaultBanners) {
-            await fetch('/api/admin/actions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    action: 'save_banner',
-                    banner: b,
-                }),
+            await postAdminAction({
+                action: 'save_banner',
+                banner: b,
             });
         }
         setReportActionStatus('นำเข้าแบนเนอร์เริ่มต้นสำเร็จแล้ว!');
@@ -545,34 +513,16 @@ export default function AdminClient() {
         if (!selectedMatchId || !broadcastText.trim()) return;
 
         try {
-            if (broadcastMode === 'chat') {
-                const res = await fetch('/api/admin/actions', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        action: 'send_broadcast',
-                        matchId: selectedMatchId,
-                        broadcastText: broadcastText.trim(),
-                    }),
-                });
-                const data = await res.json();
-                if (data.success) {
-                    setBroadcastStatus('ส่งข้อความแอดมินเข้าห้องแชทเรียบร้อยแล้ว!');
-                }
-            } else {
-                const res = await fetch('/api/admin/actions', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        action: 'set_notice',
-                        matchId: selectedMatchId,
-                        noticeText: broadcastText.trim(),
-                    }),
-                });
-                const data = await res.json();
-                if (data.success) {
-                    setBroadcastStatus('ปักหมุดประกาศบนหัวห้องแชทเรียบร้อยแล้ว!');
-                }
+            const message = broadcastText.trim();
+            const isChat = broadcastMode === 'chat';
+            const res = await postAdminAction(isChat
+                ? { action: 'send_broadcast', matchId: selectedMatchId, broadcastText: message }
+                : { action: 'set_notice', matchId: selectedMatchId, noticeText: message });
+            const data = await res.json();
+            if (data.success) {
+                setBroadcastStatus(isChat
+                    ? 'ส่งข้อความแอดมินเข้าห้องแชทเรียบร้อยแล้ว!'
+                    : 'ปักหมุดประกาศบนหัวห้องแชทเรียบร้อยแล้ว!');
             }
 
             setBroadcastText('');
@@ -586,11 +536,7 @@ export default function AdminClient() {
     const handleRemovePinnedNotice = async () => {
         if (!selectedMatchId) return;
         try {
-            const res = await fetch('/api/admin/actions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'delete_notice', matchId: selectedMatchId }),
-            });
+            const res = await postAdminAction({ action: 'delete_notice', matchId: selectedMatchId });
             const data = await res.json();
             if (data.success) {
                 setBroadcastStatus('ปลดหมุดประกาศเรียบร้อยแล้ว');
@@ -606,16 +552,12 @@ export default function AdminClient() {
         if (!matchKey) return;
         setIsSavingBackup(true);
         try {
-            const res = await fetch('/api/admin/actions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    action: 'save_backup_stream',
-                    matchId: matchKey,
-                    newUrl: url.trim(),
-                    label: 'ช่องสำรอง 2',
-                    quality: '1080p',
-                }),
+            const res = await postAdminAction({
+                action: 'save_backup_stream',
+                matchId: matchKey,
+                newUrl: url.trim(),
+                label: 'ช่องสำรอง 2',
+                quality: '1080p',
             });
             const data = await res.json();
             if (data.success) {
@@ -644,9 +586,6 @@ export default function AdminClient() {
         setTimeout(() => setCopiedUrlKey(null), 2000);
     };
 
-    // -------------------------------------------------------------
-    // 🔒 SCREEN 1: Admin Authentication Gate
-    // -------------------------------------------------------------
     if (isAuthenticated === null) {
         return (
             <div className="min-h-screen bg-[#070A0F] flex items-center justify-center text-slate-400">
@@ -716,12 +655,10 @@ export default function AdminClient() {
         );
     }
 
-    // -------------------------------------------------------------
-    // 🎛️ SCREEN 2: Admin Operations Dashboard
-    // -------------------------------------------------------------
     const filteredChatMessages = chatMessages.filter((m) =>
         !searchChat || m.text.toLowerCase().includes(searchChat.toLowerCase()) || m.user.toLowerCase().includes(searchChat.toLowerCase())
     );
+    const backupCount = Object.keys(backupStreams).length;
 
     return (
         <div className="min-h-screen bg-[#070A0F] text-slate-200 font-sans p-3 sm:p-6 pb-20">
@@ -770,102 +707,59 @@ export default function AdminClient() {
 
                 {/* Tabs Navigation */}
                 <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-[#0B0F17] border border-white/10 overflow-x-auto custom-scrollbar">
-                    <button
-                        onClick={() => setActiveTab('reports')}
-                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                            activeTab === 'reports'
-                                ? 'bg-gradient-to-r from-rose-600 to-rose-500 text-white shadow-lg shadow-rose-600/20'
-                                : 'text-slate-400 hover:text-white hover:bg-white/5'
-                        }`}
-                    >
-                        <Flag className="w-3.5 h-3.5" />
-                        <span>กล่องรับแจ้งลิงก์เสีย</span>
-                        {reports.length > 0 && (
-                            <span className="px-1.5 py-0.2 rounded-full bg-white text-rose-600 text-[10px] font-black">
-                                {reports.length}
-                            </span>
-                        )}
-                    </button>
-
-                    <button
-                        onClick={() => setActiveTab('chat')}
-                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                            activeTab === 'chat'
-                                ? 'bg-[#E5B842] text-black font-extrabold shadow-lg shadow-amber-500/20'
-                                : 'text-slate-400 hover:text-white hover:bg-white/5'
-                        }`}
-                    >
-                        <MessageSquare className="w-3.5 h-3.5" />
-                        <span>ตรวจสอบ & ควบคุมแชทสด</span>
-                        {bannedUsers.length > 0 && (
-                            <span className="px-1.5 py-0.2 rounded-full bg-rose-500/30 text-rose-300 text-[10px] font-black">
-                                🚫 {bannedUsers.length} แบน
-                            </span>
-                        )}
-                    </button>
-
-                    <button
-                        onClick={() => setActiveTab('banners')}
-                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                            activeTab === 'banners'
-                                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/20'
-                                : 'text-slate-400 hover:text-white hover:bg-white/5'
-                        }`}
-                    >
-                        <ImageIcon className="w-3.5 h-3.5" />
-                        <span>จัดการแบนเนอร์โฆษณา</span>
-                        <span className="px-1.5 py-0.2 rounded-full bg-white/10 text-white text-[10px] font-bold">
-                            {banners.length} ป้าย
-                        </span>
-                    </button>
-
-                    <button
-                        onClick={() => setActiveTab('backups')}
-                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                            activeTab === 'backups'
-                                ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-600/20'
-                                : 'text-slate-400 hover:text-white hover:bg-white/5'
-                        }`}
-                    >
-                        <Radio className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>จัดการลิงก์สำรอง (Backup Streams)</span>
-                        {Object.keys(backupStreams).length > 0 && (
-                            <span className="px-1.5 py-0.2 rounded-full bg-emerald-500/30 text-emerald-200 text-[10px] font-black border border-emerald-400/40">
-                                {Object.keys(backupStreams).length}
-                            </span>
-                        )}
-                    </button>
-
-                    <button
-                        onClick={() => setActiveTab('broadcast')}
-                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                            activeTab === 'broadcast'
-                                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-black font-extrabold shadow-lg'
-                                : 'text-slate-400 hover:text-white hover:bg-white/5'
-                        }`}
-                    >
-                        <Megaphone className="w-3.5 h-3.5" />
-                        <span>ประกาศทางการจากแอดมิน</span>
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('scorers')}
-                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                            activeTab === 'scorers'
-                                ? 'bg-gradient-to-r from-rose-600 to-rose-500 text-white shadow-lg shadow-rose-600/20'
-                                : 'text-slate-400 hover:text-white hover:bg-white/5'
-                        }`}
-                    >
-                        <Trophy className="w-3.5 h-3.5" />
-                        <span>จัดการอันดับดาวซัลโว</span>
-                        <span className="px-1.5 py-0.2 rounded-full bg-white/10 text-white text-[10px] font-bold">
-                            {scorersForm.length} รายการ
-                        </span>
-                    </button>
+                    {([
+                        {
+                            id: 'reports', label: 'กล่องรับแจ้งลิงก์เสีย', icon: <Flag className="w-3.5 h-3.5" />,
+                            activeClass: 'bg-gradient-to-r from-rose-600 to-rose-500 text-white shadow-lg shadow-rose-600/20',
+                            badge: reports.length || null,
+                            badgeClass: 'bg-white text-rose-600 font-black',
+                        },
+                        {
+                            id: 'chat', label: 'ตรวจสอบ & ควบคุมแชทสด', icon: <MessageSquare className="w-3.5 h-3.5" />,
+                            activeClass: 'bg-[#E5B842] text-black font-extrabold shadow-lg shadow-amber-500/20',
+                            badge: bannedUsers.length ? `🚫 ${bannedUsers.length} แบน` : null,
+                            badgeClass: 'bg-rose-500/30 text-rose-300 font-black',
+                        },
+                        {
+                            id: 'banners', label: 'จัดการแบนเนอร์โฆษณา', icon: <ImageIcon className="w-3.5 h-3.5" />,
+                            activeClass: 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/20',
+                            badge: `${banners.length} ป้าย`,
+                            badgeClass: 'bg-white/10 text-white font-bold',
+                        },
+                        {
+                            id: 'backups', label: 'จัดการลิงก์สำรอง (Backup Streams)', icon: <Radio className="w-3.5 h-3.5 text-emerald-400" />,
+                            activeClass: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-600/20',
+                            badge: backupCount || null,
+                            badgeClass: 'bg-emerald-500/30 text-emerald-200 font-black border border-emerald-400/40',
+                        },
+                        {
+                            id: 'broadcast', label: 'ประกาศทางการจากแอดมิน', icon: <Megaphone className="w-3.5 h-3.5" />,
+                            activeClass: 'bg-gradient-to-r from-amber-500 to-amber-600 text-black font-extrabold shadow-lg',
+                        },
+                        {
+                            id: 'scorers', label: 'จัดการอันดับดาวซัลโว', icon: <Trophy className="w-3.5 h-3.5" />,
+                            activeClass: 'bg-gradient-to-r from-rose-600 to-rose-500 text-white shadow-lg shadow-rose-600/20',
+                            badge: `${scorersForm.length} รายการ`,
+                            badgeClass: 'bg-white/10 text-white font-bold',
+                        },
+                    ] as const).map((tab) => (
+                        <button
+                            key={tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                                activeTab === tab.id ? tab.activeClass : 'text-slate-400 hover:text-white hover:bg-white/5'
+                            }`}
+                        >
+                            {tab.icon}
+                            <span>{tab.label}</span>
+                            {'badge' in tab && tab.badge !== null && (
+                                <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${tab.badgeClass}`}>{tab.badge}</span>
+                            )}
+                        </button>
+                    ))}
                 </div>
 
-                {/* ========================================================= */}
                 {/* TAB 1: 🚨 กล่องรับแจ้งลิงก์เสีย (Stream Reports Inbox) */}
-                {/* ========================================================= */}
                 {activeTab === 'reports' && (
                     <div className="space-y-4">
                         <div className="flex items-center justify-between">
@@ -987,9 +881,7 @@ export default function AdminClient() {
                     </div>
                 )}
 
-                {/* ========================================================= */}
                 {/* TAB 2: 💬 ตรวจสอบ & ควบคุมแชทสด (Chat Moderation & Ban) */}
-                {/* ========================================================= */}
                 {activeTab === 'chat' && (
                     <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-5">
                         {/* Match Selector & Banned List Sidebar */}
@@ -1254,9 +1146,7 @@ export default function AdminClient() {
                     </div>
                 )}
 
-                {/* ========================================================= */}
                 {/* TAB: 🏆 จัดการอันดับดาวซัลโว (Top Scorers Management) */}
-                {/* ========================================================= */}
                 {activeTab === 'scorers' && (
                     <div className="space-y-5">
                         <div className="p-4 rounded-3xl bg-[#0B0F17]/90 border border-white/10 space-y-3">
@@ -1304,22 +1194,14 @@ export default function AdminClient() {
                                             <span className="flex-1 text-xs text-slate-400">{player.rank}.</span>
                                             <input
                                                 value={player.name}
-                                                onChange={(e) => {
-                                                    const newForm = [...scorersForm];
-                                                    newForm[idx] = { ...newForm[idx], name: e.target.value };
-                                                    setScorersForm(newForm);
-                                                }}
+                                                onChange={(e) => updateScorer(idx, { name: e.target.value })}
                                                 placeholder="ชื่อผู้เล่น"
                                                 className="flex-1 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-amber-400/50"
                                                 maxLength={50}
                                             />
                                             <input
                                                 value={player.team}
-                                                onChange={(e) => {
-                                                    const newForm = [...scorersForm];
-                                                    newForm[idx] = { ...newForm[idx], team: e.target.value };
-                                                    setScorersForm(newForm);
-                                                }}
+                                                onChange={(e) => updateScorer(idx, { team: e.target.value })}
                                                 placeholder="ทีม"
                                                 className="w-32 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-amber-400/50"
                                                 maxLength={50}
@@ -1327,22 +1209,14 @@ export default function AdminClient() {
                                             <input
                                                 value={player.goals}
                                                 type="number"
-                                                onChange={(e) => {
-                                                    const newForm = [...scorersForm];
-                                                    newForm[idx] = { ...newForm[idx], goals: Number(e.target.value) };
-                                                    setScorersForm(newForm);
-                                                }}
+                                                onChange={(e) => updateScorer(idx, { goals: Number(e.target.value) })}
                                                 min="0"
                                                 className="w-24 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs font-mono text-amber-400 focus:outline-none focus:border-amber-400/50"
                                             />
                                             <input
                                                 value={player.assists}
                                                 type="number"
-                                                onChange={(e) => {
-                                                    const newForm = [...scorersForm];
-                                                    newForm[idx] = { ...newForm[idx], assists: Number(e.target.value) };
-                                                    setScorersForm(newForm);
-                                                }}
+                                                onChange={(e) => updateScorer(idx, { assists: Number(e.target.value) })}
                                                 min="0"
                                                 className="w-24 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs font-mono text-amber-400 focus:outline-none focus:border-amber-400/50"
                                             />
@@ -1384,14 +1258,10 @@ export default function AdminClient() {
                                     }
                                     setScorersStatus('กำลังบันทึก...');
                                     try {
-                                        const res = await fetch('/api/admin/actions', {
-                                            method: 'POST',
-                                            headers: { 'Content-Type': 'application/json' },
-                                            body: JSON.stringify({
-                                                action: 'save_scorers',
-                                                leagueId: manageScorersLeagueId,
-                                                scorers: scorersForm,
-                                            }),
+                                        const res = await postAdminAction({
+                                            action: 'save_scorers',
+                                            leagueId: manageScorersLeagueId,
+                                            scorers: scorersForm,
                                         });
                                         const data = await res.json();
                                         if (data.success) {
@@ -1417,9 +1287,7 @@ export default function AdminClient() {
                     </div>
                 )}
 
-                {/* ========================================================= */}
                 {/* TAB 3: 🖼️ จัดการแบนเนอร์โฆษณา (Ad Banner Management) */}
-                {/* ========================================================= */}
                 {activeTab === 'banners' && (
                     <div className="space-y-5">
                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -1593,7 +1461,7 @@ export default function AdminClient() {
                                                 <label className="text-xs font-bold text-slate-300">ตำแหน่งแสดงผล:</label>
                                                 <select
                                                     value={editingBanner.position || 'top_leaderboard'}
-                                                    onChange={(e) => setEditingBanner({ ...editingBanner, position: e.target.value as any })}
+                                                    onChange={(e) => setEditingBanner({ ...editingBanner, position: e.target.value as BannerItem['position'] })}
                                                     className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-slate-100 focus:outline-none"
                                                 >
                                                     <option value="top_leaderboard">แถบหัวเว็บ (Top Leaderboard)</option>
@@ -1648,9 +1516,7 @@ export default function AdminClient() {
                     </div>
                 )}
 
-                {/* ========================================================= */}
                 {/* TAB 4: 📢 ประกาศทางการจากแอดมิน (Admin Official Notice) */}
-                {/* ========================================================= */}
                 {activeTab === 'broadcast' && (
                     <div className="max-w-2xl mx-auto p-6 rounded-3xl bg-[#0B0F17]/90 border border-white/10 space-y-6 shadow-2xl">
                         <div className="space-y-1 border-b border-white/10 pb-4">
@@ -1736,9 +1602,7 @@ export default function AdminClient() {
                     </div>
                 )}
 
-                {/* ========================================================= */}
                 {/* TAB 5: 🎬 จัดการลิงก์สำรอง (Dedicated Backup Streams)   */}
-                {/* ========================================================= */}
                 {activeTab === 'backups' && (
                     <div className="space-y-6">
                         {/* Header & Description */}
@@ -1845,15 +1709,12 @@ export default function AdminClient() {
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                     {filteredMatches.map((m) => {
                                         const matchKey = getMatchRoomKey(m);
-                                        const activeBackup = backupStreams[matchKey] || (
-                                            m.streamLinks?.find((s) => s.id?.includes('backup') || s.label?.includes('สำรอง') || s.url?.includes('channel19'))
-                                                ? { url: m.streamLinks.find((s) => s.id?.includes('backup') || s.label?.includes('สำรอง') || s.url?.includes('channel19'))!.url, label: 'ช่องสำรอง 2' }
-                                                : null
-                                        );
+                                        const listedBackup = m.streamLinks?.find((s) => s.id?.includes('backup') || s.label?.includes('สำรอง') || s.url?.includes('channel19'));
+                                        const activeBackup = backupStreams[matchKey] ||
+                                            (listedBackup ? { url: listedBackup.url, label: 'ช่องสำรอง 2' } : null);
                                         const matchName = `${m.homeTeam?.name || 'ทีมเหย้า'} vs ${m.awayTeam?.name || 'ทีมเยือน'}`;
-                                        const mainStreamUrl = (m.streamLinks?.[0]?.url && m.streamLinks[0].url !== '#')
-                                            ? m.streamLinks[0].url
-                                            : ((m as any).link && (m as any).link !== '#' ? (m as any).link : ((m as any).embed_url !== '#' ? (m as any).embed_url || '' : ''));
+                                        const mainStreamUrl = [m.streamLinks?.[0]?.url, m.link, m.embed_url]
+                                            .find((url) => url && url !== '#') || '';
 
                                         return (
                                             <div

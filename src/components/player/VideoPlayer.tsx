@@ -1,14 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Hls from 'hls.js';
 // mpegts.js ใช้ type-only import เนื่องจาก dist ของมันอ้าง global `self` ตั้งแต่ module scope
 // ถ้าเรียก import จริงตั้งแต่ต้นไฟล์จะพังตอน SSR ("self is not defined") — ต้อง dynamic import ฝั่ง browser เท่านั้น
 import type mpegts from 'mpegts.js';
 import {
     AlertCircle, Loader2, RefreshCw, Tv, PictureInPicture, Flag,
-    Lock, Unlock, RotateCcw, RotateCw, Maximize, Minimize, X,
-    ChevronUp, Sparkles, Volume2, VolumeX, Clapperboard, Settings
+    Lock, Unlock, RotateCcw, RotateCw, X, ChevronUp, Settings
 } from 'lucide-react';
 import LiveViewerBadge from '@/components/common/LiveViewerBadge';
 import { cn } from '@/lib/utils';
@@ -19,6 +18,16 @@ interface VideoPlayerProps {
     matchSlug?: string;
     onAutoFallback?: () => void;
     onReportStream?: () => void;
+}
+
+// The feed can contain iframe markup or the resolver's own URL.
+function getCleanUrl(url?: string) {
+    if (!url || url.includes('/api/stream/resolve')) return '';
+    if (url.includes('<iframe')) {
+        const match = url.match(/src=["']([^"']+)["']/);
+        return match ? match[1] : url;
+    }
+    return url.trim();
 }
 
 export default function VideoPlayer({ streamUrl, poster, matchSlug, onAutoFallback, onReportStream }: VideoPlayerProps) {
@@ -34,7 +43,6 @@ export default function VideoPlayer({ streamUrl, poster, matchSlug, onAutoFallba
     const [isPipSupported, setIsPipSupported] = useState(false);
     const [isPipActive, setIsPipActive] = useState(false);
     const [isScreenLocked, setIsScreenLocked] = useState(false);
-    const [isTheaterMode, setIsTheaterMode] = useState(false);
     const [isScrolledOffScreen, setIsScrolledOffScreen] = useState(false);
     const [isMiniPlayerDismissed, setIsMiniPlayerDismissed] = useState(false);
     const [seekFeedback, setSeekFeedback] = useState<{ direction: 'left' | 'right'; seconds: number } | null>(null);
@@ -127,102 +135,72 @@ export default function VideoPlayer({ streamUrl, poster, matchSlug, onAutoFallba
 
     const [isResolvingStream, setIsResolvingStream] = useState(false);
     const [resolvedFromPageUrl, setResolvedFromPageUrl] = useState<string | null>(null);
-    // เงื่อนไขเมื่อได้ m3u8 จาก resolve แบบตรง (POOL) → ให้ browser ผู้ชมโหลดสตรีมเอง
-    // (เหตุผล: host ของ stream บล็อก IP ของ Vercel ที่ทำหน้าที่เป็น proxy แต่เปิด CORS ให้ browser; ผ่าน browser/IP จากบ้านของผู้ชมไม่โดนบล็อกเชิงปริมาณ)
-    const [isDirectResolve, setIsDirectResolve] = useState(false);
-
-    // ช่วยแกะ src ออกจาก string กรณีที่ Backend ส่งมาเป็น <iframe src="...">
-    // และป้องกันการ resolve อีก (ถ้า URL เป็น resolve endpoint ของเราเอง)
-    const getCleanUrl = useCallback((url?: string) => {
-        if (!url) return '';
-        // ถ้า URL เป็น resolve endpoint ของเราเอง (ป้องกันการ resolve ซ้ำ), ให้ส่งมาเป็น null
-        if (url.includes('/api/stream/resolve')) {
-            return '';
-        }
-        if (url.includes('<iframe')) {
-            const match = url.match(/src=["']([^"']+)["']/);
-            return match ? match[1] : url;
-        }
-        return url.trim();
-    }, []);
 
     const rawCleanUrl = getCleanUrl(streamUrl);
 
     // ตรวจจับว่า URL ที่ได้มาเป็นหน้า fixture (เช่น dooball99.top/fixtures/...) หรือไม่ เพื่อแกะ M3U8 อัตโนมัติ
     useEffect(() => {
-        if (!rawCleanUrl || rawCleanUrl === '#') {
-            queueMicrotask(() => setResolvedFromPageUrl(null));
-            setIsResolvingStream(false);
-            return;
-        }
+        let isCancelled = false;
+        const isFixturePage = rawCleanUrl.includes('/fixtures/');
+        queueMicrotask(() => {
+            if (isCancelled) return;
+            if (!isFixturePage) {
+                setResolvedFromPageUrl(null);
+            }
+            setIsResolvingStream(isFixturePage);
+        });
 
-        // ป้องกันการ resolve endpoint ของเราเอง (getCleanUrl จะ return '' แล้ว จึงข้ามไป)
-        // แต่ถ้ายังคงเป็น URL fixture จริง ให้ดึง M3U8 จาก HTML
-        const isFixturePage = rawCleanUrl.includes('dooball99.top/fixtures/') || rawCleanUrl.includes('/fixtures/');
-        if (isFixturePage) {
-            let isCancelled = false;
-            setIsResolvingStream(true);
+        const cancel = () => { isCancelled = true; };
+        if (!isFixturePage) return cancel;
 
-            // reloadKey: กด Retry → บังคับ resolve สด (+nocache) เพื่อได้ wmsAuthSign token ใหม่
-            fetch(`/api/stream/resolve?url=${encodeURIComponent(rawCleanUrl)}${reloadKey > 0 ? '&nocache=1' : ''}`)
-                .then((res) => res.json())
-                .then((data) => {
-                    if (!isCancelled) {
-                        if (data && data.success && data.streamUrl) {
-                            // 🎯 ลำดับความชอบ:
-                            // 1) relayDirect (Cloudflare Worker) — browser ผู้ชมเรียก Worker ตรง (IP บ้านผ่าน, ฉีด Referer ให้)
-                            // 2) data.streamUrl (buildStreamUrl จาก resolve — ชี้ Worker/proxy ตาม config)
-                            // 3) /api/proxy/stream ของ server เอง — เผื่อ config relay ยังไม่ครบ
-                            const candidates: string[] = (data.allCandidates && data.allCandidates.length) ? data.allCandidates : [data.rawM3u8Url].filter(Boolean);
-                            const pickedUrl = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : data.rawM3u8Url || '';
-                            const DOOBALL_REFERER_ENC = 'https%3A%2F%2Fdooball99-s.com%2F';
-                            if (data.relayDirect && pickedUrl) {
-                                setResolvedFromPageUrl(`${data.relayDirect}?url=${encodeURIComponent(pickedUrl)}&referer=${DOOBALL_REFERER_ENC}`);
-                            } else if (pickedUrl) {
-                                setResolvedFromPageUrl(`/api/proxy/stream?url=${encodeURIComponent(pickedUrl)}`);
-                            } else {
-                                setResolvedFromPageUrl(data.streamUrl);
-                            }
-                            setIsDirectResolve(false);
+        // reloadKey: กด Retry → บังคับ resolve สด (+nocache) เพื่อได้ wmsAuthSign token ใหม่
+        fetch(`/api/stream/resolve?url=${encodeURIComponent(rawCleanUrl)}${reloadKey > 0 ? '&nocache=1' : ''}`)
+            .then((res) => res.json())
+            .then((data) => {
+                if (!isCancelled) {
+                    if (data && data.success && data.streamUrl) {
+                        // 🎯 ลำดับความชอบ:
+                        // 1) relayDirect (Cloudflare Worker) — browser ผู้ชมเรียก Worker ตรง (IP บ้านผ่าน, ฉีด Referer ให้)
+                        // 2) data.streamUrl (buildStreamUrl จาก resolve — ชี้ Worker/proxy ตาม config)
+                        // 3) /api/proxy/stream ของ server เอง — เผื่อ config relay ยังไม่ครบ
+                        const candidates: string[] = (data.allCandidates && data.allCandidates.length) ? data.allCandidates : [data.rawM3u8Url].filter(Boolean);
+                        const pickedUrl = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : data.rawM3u8Url || '';
+                        const DOOBALL_REFERER_ENC = 'https%3A%2F%2Fdooball99-s.com%2F';
+                        if (data.relayDirect && pickedUrl) {
+                            setResolvedFromPageUrl(`${data.relayDirect}?url=${encodeURIComponent(pickedUrl)}&referer=${DOOBALL_REFERER_ENC}`);
+                        } else if (pickedUrl) {
+                            setResolvedFromPageUrl(`/api/proxy/stream?url=${encodeURIComponent(pickedUrl)}`);
                         } else {
-                            // Fallback: ถ้าแกะ M3U8 ไม่ได้ให้ใช้ URL เดิม
-                            setResolvedFromPageUrl(rawCleanUrl);
-                            setIsDirectResolve(false);
+                            setResolvedFromPageUrl(data.streamUrl);
                         }
-                    }
-                })
-                .catch(() => {
-                    if (!isCancelled) {
+                    } else {
+                        // Fallback: ถ้าแกะ M3U8 ไม่ได้ให้ใช้ URL เดิม
                         setResolvedFromPageUrl(rawCleanUrl);
-                        setIsDirectResolve(false);
                     }
-                })
-                .finally(() => {
-                    if (!isCancelled) {
-                        setIsResolvingStream(false);
-                    }
-                });
+                }
+            })
+            .catch(() => {
+                if (!isCancelled) {
+                    setResolvedFromPageUrl(rawCleanUrl);
+                }
+            })
+            .finally(() => {
+                if (!isCancelled) {
+                    setIsResolvingStream(false);
+                }
+            });
 
-            return () => {
-                isCancelled = true;
-            };
-        } else {
-            setResolvedFromPageUrl(null);
-            setIsDirectResolve(false);
-            setIsResolvingStream(false);
-        }
+        return cancel;
     }, [rawCleanUrl, reloadKey]);
 
     // เลือกระหว่าง URL ที่แกะเสร็จแล้ว หรือ URL ดั้งเดิม
     const cleanUrl = resolvedFromPageUrl || rawCleanUrl;
 
     const rawIsFlv = cleanUrl.includes('.flv') && !cleanUrl.includes('.m3u8');
-    // finalResolvedUrl: isDirectResolve=true → เล่นจาก browser โดยตรง (CORS); otherwise anti-hotlink → ผ่าน proxy
-    const finalResolvedUrl = isDirectResolve ? cleanUrl :
+    const resolvedUrl =
         (cleanUrl.includes('domainkqt.cc') || cleanUrl.includes('.flv') || cleanUrl.includes('.sbs') || cleanUrl.includes('do-ball.com')) && !cleanUrl.startsWith('/api/proxy/stream') && !cleanUrl.includes('workers.dev/stream')
             ? `/api/proxy/stream?url=${encodeURIComponent(cleanUrl)}${rawIsFlv ? '&raw=true' : ''}`
             : cleanUrl;
-    const resolvedUrl = finalResolvedUrl;
 
     const isHls = !rawIsFlv && (resolvedUrl.includes('.m3u8') || resolvedUrl.includes('/api/proxy/stream') || resolvedUrl.includes('playlist'));
     const isEmbed = !isHls && (
@@ -245,7 +223,7 @@ export default function VideoPlayer({ streamUrl, poster, matchSlug, onAutoFallba
         if (isEmbed || isScreenLocked) return;
 
         const now = lastTapTimeRef.current;
-        lastTapTimeRef.current = performance.now();
+        lastTapTimeRef.current = e.timeStamp;
         const rect = containerRef.current?.getBoundingClientRect();
         if (!rect) return;
 
@@ -428,21 +406,25 @@ export default function VideoPlayer({ streamUrl, poster, matchSlug, onAutoFallba
                     }
                 });
 
+                const retryOrFallback = () => {
+                    if (streamRetryCount < 3) {
+                        // อัตโนมัติ retry ด้วย token ใหม่ (nocache=1) สูงสุด 3 ครั้ง
+                        setStreamRetryCount(prev => prev + 1);
+                        setReloadKey(prev => prev + 1);
+                        fatalErrorCountRef.current = 0;
+                        setIsLoading(true);
+                        return;
+                    }
+                    setHasError(true);
+                    setIsLoading(false);
+                    hls?.destroy();
+                    hlsRef.current = null;
+                    onAutoFallback?.();
+                };
+
                 hls.on(Hls.Events.ERROR, (_, data) => {
                     if (data.fatal) {
-                        if (streamRetryCount < 3) {
-                            // อัตโนมัติ retry ด้วย token ใหม่ (nocache=1) สูงสุด 3 ครั้ง
-                            setStreamRetryCount(prev => prev + 1);
-                            setReloadKey(prev => prev + 1);
-                            fatalErrorCountRef.current = 0;
-                            setIsLoading(true);
-                            return;
-                        }
-                        setHasError(true);
-                        setIsLoading(false);
-                        hls?.destroy();
-                        hlsRef.current = null;
-                        onAutoFallback?.();
+                        retryOrFallback();
                         return;
                     }
 
@@ -454,18 +436,7 @@ export default function VideoPlayer({ streamUrl, poster, matchSlug, onAutoFallba
                             hls?.recoverMediaError();
                             break;
                         default:
-                            if (streamRetryCount < 3) {
-                                setStreamRetryCount(prev => prev + 1);
-                                setReloadKey(prev => prev + 1);
-                                fatalErrorCountRef.current = 0;
-                                setIsLoading(true);
-                                return;
-                            }
-                            setHasError(true);
-                            setIsLoading(false);
-                            hls?.destroy();
-                            hlsRef.current = null;
-                            onAutoFallback?.();
+                            retryOrFallback();
                             break;
                     }
                 });
@@ -521,10 +492,7 @@ export default function VideoPlayer({ streamUrl, poster, matchSlug, onAutoFallba
             <div
                 ref={containerRef}
                 onClick={handleContainerTouchOrClick}
-                className={cn(
-                    "relative w-full aspect-video bg-slate-950 rounded-2xl overflow-hidden border border-white/10 shadow-2xl group select-none transition-all duration-500",
-                    isTheaterMode && "lg:-mx-8 lg:scale-[1.03] z-30 shadow-[0_0_50px_rgba(0,0,0,0.9)] border-[#E5B842]/40"
-                )}
+                className="relative w-full aspect-video bg-slate-950 rounded-2xl overflow-hidden border border-white/10 shadow-2xl group select-none transition-all duration-500"
             >
                 {/* Live Concurrent Viewer Counter Overlay */}
                 <LiveViewerBadge matchId={matchSlug || 'live-stream'} isLive={true} variant="player_overlay" />
@@ -561,17 +529,7 @@ export default function VideoPlayer({ streamUrl, poster, matchSlug, onAutoFallba
                                     <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-white/10">
                                         เลือกความคมชัด
                                     </div>
-                                    <button
-                                        onClick={() => handleSelectQuality(-1)}
-                                        className={cn(
-                                            "w-full px-3 py-2 text-left hover:bg-white/10 flex items-center justify-between transition-colors cursor-pointer",
-                                            selectedQuality === -1 ? "text-[#E5B842] font-bold" : "text-slate-300"
-                                        )}
-                                    >
-                                        <span>อัตโนมัติ (Auto)</span>
-                                        {selectedQuality === -1 && <span className="text-[10px]">✓</span>}
-                                    </button>
-                                    {qualityLevels.map((lvl) => (
+                                    {[{ index: -1, label: 'อัตโนมัติ (Auto)' }, ...qualityLevels].map((lvl) => (
                                         <button
                                             key={lvl.index}
                                             onClick={() => handleSelectQuality(lvl.index)}
