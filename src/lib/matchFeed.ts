@@ -2,6 +2,7 @@ import { adminDb } from '@/lib/firebaseAdmin';
 import type { Match } from '@/types/football';
 import { getMatchRoomKey } from '@/lib/utils';
 import { hasListedStream } from '@/lib/watchAvailability';
+import { mergeShopeeResults, readShopeeResults } from '@/lib/shopeeResults';
 
 function formatRawMatches(rawData: Record<string, unknown> | unknown[]): Match[] {
     if (!rawData) return [];
@@ -109,7 +110,7 @@ function formatRawMatches(rawData: Record<string, unknown> | unknown[]): Match[]
         });
 }
 
-export async function fetchFromFirebase(): Promise<Match[] | null> {
+async function fetchMatchListings(): Promise<Match[] | null> {
     const databaseURL =
         process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL ||
         'https://football-888-b9a7e-default-rtdb.asia-southeast1.firebasedatabase.app';
@@ -153,7 +154,13 @@ export async function fetchFromFirebase(): Promise<Match[] | null> {
     return null;
 }
 
-export async function fetchMatchesWithAvailability(): Promise<Match[] | null> {
+export async function fetchFromFirebase(includeArchive = false): Promise<Match[] | null> {
+    const [matches, verified] = await Promise.all([fetchMatchListings(), readShopeeResults()]);
+    if (matches === null && (!includeArchive || !verified.size)) return null;
+    return mergeShopeeResults(matches ?? [], verified, includeArchive);
+}
+
+export async function fetchMatchesWithAvailability(includeArchive = false): Promise<Match[] | null> {
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const backupKeys = Promise.race([
         adminDb.ref('backup_streams').once('value').then(snapshot => {
@@ -169,7 +176,7 @@ export async function fetchMatchesWithAvailability(): Promise<Match[] | null> {
         }),
     ]).catch(() => null).finally(() => clearTimeout(timeout));
 
-    const [matches, keys] = await Promise.all([fetchFromFirebase(), backupKeys]);
+    const [matches, keys] = await Promise.all([fetchFromFirebase(includeArchive), backupKeys]);
     if (!matches || !keys?.size) return matches;
     return matches.map(match => keys.has(getMatchRoomKey(match))
         ? { ...match, backupChannelListed: true }

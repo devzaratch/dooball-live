@@ -60,6 +60,7 @@ export interface Match {
     embed_url?: string;
     streamLinks?: StreamLink[];
     backupChannelListed?: boolean;
+    officialResultUrl?: string;
     h2h?: string[] | Record<string, unknown>[];
     h2hHome?: string[];
     h2hAway?: string[];
