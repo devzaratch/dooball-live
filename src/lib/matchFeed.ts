@@ -55,7 +55,8 @@ function formatRawMatches(rawData: Record<string, unknown> | unknown[]): Match[]
                 statusLower === 'full-time' ||
                 statusLower === 'aet' ||
                 statusLower === 'pen' ||
-                (raw.is_live === false &&
+                (!isLiveMatch &&
+                    raw.is_live === false &&
                     (raw.time === '00:00' || rawStatus === 'จบการแข่งขัน') &&
                     raw.home_score !== undefined &&
                     raw.home_score !== '-' &&

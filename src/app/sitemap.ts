@@ -9,8 +9,7 @@ const publicPaths = ['/', '/table', '/highlights', '/news', '/lo', '/lo/today', 
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const matches = await fetchFromFirebase();
-    if (matches === null) throw new Error('Match feed unavailable while generating sitemap');
-
-    const paths = new Set([...publicPaths, ...matches.map(matchPath)]);
+    // Keep the main pages discoverable during a match-feed outage.
+    const paths = new Set([...publicPaths, ...(matches ?? []).map(matchPath)]);
     return Array.from(paths, path => ({ url: new URL(path, SITE_ORIGIN).href }));
 }
