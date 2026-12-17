@@ -2,7 +2,7 @@ import { adminDb } from '@/lib/firebaseAdmin';
 import type { Match } from '@/types/football';
 import { getMatchRoomKey } from '@/lib/utils';
 import { hasListedStream } from '@/lib/watchAvailability';
-import { mergeShopeeResults, readShopeeResults } from '@/lib/shopeeResults';
+import { mergeVerifiedResults, readVerifiedResults } from '@/lib/verifiedResults';
 
 function formatRawMatches(rawData: Record<string, unknown> | unknown[]): Match[] {
     if (!rawData) return [];
@@ -155,9 +155,9 @@ async function fetchMatchListings(): Promise<Match[] | null> {
 }
 
 export async function fetchFromFirebase(includeArchive = false): Promise<Match[] | null> {
-    const [matches, verified] = await Promise.all([fetchMatchListings(), readShopeeResults()]);
+    const [matches, verified] = await Promise.all([fetchMatchListings(), readVerifiedResults(includeArchive)]);
     if (matches === null && (!includeArchive || !verified.size)) return null;
-    return mergeShopeeResults(matches ?? [], verified, includeArchive);
+    return mergeVerifiedResults(matches ?? [], verified, includeArchive);
 }
 
 export async function fetchMatchesWithAvailability(includeArchive = false): Promise<Match[] | null> {

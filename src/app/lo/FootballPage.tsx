@@ -41,14 +41,15 @@ function MatchSection({ title, matches, empty }: { title: string; matches: Match
     {matches.length === 0 ? <p className="rounded-xl bg-slate-900 p-5 text-slate-300">{empty}</p> :
       <ul className="divide-y divide-slate-700 overflow-hidden rounded-xl border border-slate-700 bg-slate-900">
         {matches.map(m => <li key={m.id} className="flex items-center gap-2 pr-3">
-          <Link prefetch={false} href={m.officialResultUrl ?? matchPath(m)} className="grid min-w-0 flex-1 grid-cols-[1fr_auto] gap-x-3 gap-y-1 p-4 hover:bg-slate-800 focus-visible:outline-amber-400">
+          <Link prefetch={false} href={m.resultSourceUrl ?? matchPath(m)} className="grid min-w-0 flex-1 grid-cols-[1fr_auto] gap-x-3 gap-y-1 p-4 hover:bg-slate-800 focus-visible:outline-amber-400">
             <span className="text-sm text-slate-300">{m.league.name === 'ทั่วไป' ? 'ບານເຕະ' : m.league.name}</span>
             <span className={m.status === 'LIVE' ? 'text-sm text-emerald-300' : 'text-sm text-slate-300'}>{statusLabel[m.status]}</span>
             <strong className="min-w-0 break-words">{m.homeTeam.name} <span className="font-normal text-slate-400">ພົບ</span> {m.awayTeam.name}</strong>
             <strong className="text-right tabular-nums text-amber-300">{m.status === 'UPCOMING' ? matchKickoff(m) : (m.homeTeam.score ?? '–') + ' – ' + (m.awayTeam.score ?? '–')}</strong>
-            <span className="col-span-2 text-xs font-medium text-slate-300">{watchLabels.lo[watchAvailability(m)]}</span>
+            {m.penaltyScore && <span className="col-start-2 text-right text-xs tabular-nums text-slate-300">ຈຸດໂທດ {m.penaltyScore.home} – {m.penaltyScore.away}</span>}
+            <span className="col-span-2 text-xs font-medium text-slate-300">{m.resultSourceUrl ? 'ແຫຼ່ງຂໍ້ມູນຜົນບານ' : watchLabels.lo[watchAvailability(m)]}</span>
           </Link>
-          {!m.officialResultUrl && <MatchPinButton pin={matchPin(m)} locale="lo" />}
+          {!m.resultSourceUrl && <MatchPinButton pin={matchPin(m)} locale="lo" />}
         </li>)}
       </ul>}
   </section>;

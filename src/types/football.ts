@@ -60,7 +60,8 @@ export interface Match {
     embed_url?: string;
     streamLinks?: StreamLink[];
     backupChannelListed?: boolean;
-    officialResultUrl?: string;
+    resultSourceUrl?: string;
+    penaltyScore?: { home: number; away: number };
     h2h?: string[] | Record<string, unknown>[];
     h2hHome?: string[];
     h2hAway?: string[];
