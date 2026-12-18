@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { setTimeout as delay } from 'node:timers/promises';
 import { cert, deleteApp, initializeApp } from 'firebase-admin/app';
 import { getDatabase } from 'firebase-admin/database';
 
@@ -64,13 +65,26 @@ async function sync(database) {
     let quotaRemaining;
 
     async function request(path) {
+        async function fetchOnce() {
+            calls += 1;
+            return fetch(new URL(path, root), {
+                headers: { Authorization: 'Token ' + token },
+                redirect: 'error',
+                signal: AbortSignal.timeout(8000),
+            });
+        }
         if (calls >= maxRequests) throw new Error('Request budget reached');
-        calls += 1;
-        const response = await fetch(new URL(path, root), {
-            headers: { Authorization: 'Token ' + token },
-            redirect: 'error',
-            signal: AbortSignal.timeout(8000),
+        const first = await fetchOnce().catch(error => {
+            if (calls >= maxRequests) throw error;
+            return null;
         });
+        let response = first;
+        if ((!first || first.status >= 500) && calls < maxRequests) {
+            await first?.body?.cancel();
+            await delay(1000);
+            response = await fetchOnce();
+        }
+        if (!response) throw new Error('BSD request failed');
         quotaRemaining = response.headers.get('RateLimit') ?? quotaRemaining;
         if (!response.ok) throw new Error('BSD returned HTTP ' + response.status);
         return response.json();
