@@ -7,11 +7,19 @@ const bsdLeagues = new Set([
     'Premier League', 'La Liga', 'Serie A', 'Bundesliga', 'Ekstraklasa',
     'Carabao Cup', 'J1 League', 'Conference League', 'A-League Men',
 ]);
+const thaiLeagues = new Set(['Thai League 1', 'Thai League 2']);
+const thaiTeamAliases: Record<string, string> = {
+    'สิงห์เชียงราย': 'สิงห์เชียงรายยูไนเต็ด',
+    'นครปฐม': 'นครปฐมยูไนเต็ด',
+    'มหาสารคามยูไนเต็ด': 'มหาสารคามซีซี',
+};
 
 const leagueAliases: Record<string, string> = {
     'Europa Conference League': 'Conference League',
     'UEFA Conference League': 'Conference League',
     'ออสเตรเลีย | A - ลีก': 'A-League Men',
+    'Thai Premier League': 'Thai League 1',
+    'Thai League Two': 'Thai League 2',
 };
 
 const aliases: Record<string, string> = {
@@ -68,9 +76,17 @@ type Result = {
     league: string;
     homePenalties: number;
     awayPenalties: number;
+    tournamentId: number;
 };
 
 function matchKey(league: string, day: string, home: string, away: string) {
+    if (thaiLeagues.has(league)) {
+        const thaiTeamKey = (name: string) => {
+            const key = name.normalize('NFC').replace(/\s+/g, '').replace(/เอฟซี$/u, '');
+            return thaiTeamAliases[key] ?? key;
+        };
+        return JSON.stringify([league, day, thaiTeamKey(home), thaiTeamKey(away)]);
+    }
     const teamKey = (name: string) => (Object.hasOwn(aliases, name) ? aliases[name] : name)
         .normalize('NFC').toLowerCase().trim().replace(/^(?:afc|fc|sc|sv|as|fk)\s+|\s+fc$/g, '');
     return JSON.stringify([league, day, teamKey(home), teamKey(away)]);
@@ -80,7 +96,7 @@ function validScore(value: unknown): value is number {
     return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
-async function readResults(source: 'shopee' | 'bsd'): Promise<Map<string, Match>> {
+async function readResults(source: 'shopee' | 'bsd' | 'thai'): Promise<Map<string, Match>> {
     const results = new Map<string, Match>();
     let timeout: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -95,9 +111,10 @@ async function readResults(source: 'shopee' | 'bsd'): Promise<Map<string, Match>
             const id = child.key;
             const data = child.val() as Partial<Result> | null;
             const league = source === 'shopee' ? leagueName : data?.league;
-            const maxAgeDays = source === 'shopee' ? 7 : 3;
+            const maxAgeDays = source === 'bsd' ? 3 : 7;
             const validId = source === 'shopee' ? /^[a-z0-9]+$/ : /^[1-9]\d*$/;
             if (!id || !validId.test(id) || !league || (source === 'bsd' && !bsdLeagues.has(league)) ||
+                (source === 'thai' && (!thaiLeagues.has(league) || !validScore(data?.tournamentId) || data.tournamentId === 0)) ||
                 typeof data?.kickoffAt !== 'number' || !Number.isFinite(data.kickoffAt) ||
                 data.kickoffAt < now - maxAgeDays * 86400000 || data.kickoffAt > now ||
                 typeof data.home !== 'string' || !data.home.trim() || typeof data.away !== 'string' || !data.away.trim() ||
@@ -116,7 +133,9 @@ async function readResults(source: 'shopee' | 'bsd'): Promise<Map<string, Match>
                     ? { home: data.homePenalties, away: data.awayPenalties } : undefined,
                 resultSourceUrl: source === 'shopee'
                     ? 'https://aseanutdfc.com/asean-club-championship/match/' + id + '/details'
-                    : 'https://sports.bzzoiro.com/matches/' + id + '/',
+                    : source === 'bsd'
+                        ? 'https://sports.bzzoiro.com/matches/' + id + '/'
+                        : 'https://thaileague.co.th/results/' + data.tournamentId + '/match/' + id,
             });
         });
     } catch (error) {
@@ -128,8 +147,9 @@ async function readResults(source: 'shopee' | 'bsd'): Promise<Map<string, Match>
 }
 
 export async function readVerifiedResults(includeArchive: boolean) {
-    const [shopee, bsd] = await Promise.all([readResults('shopee'), includeArchive ? readResults('bsd') : null]);
-    return bsd ? new Map([...shopee, ...bsd]) : shopee;
+    if (!includeArchive) return readResults('shopee');
+    const [shopee, bsd, thai] = await Promise.all([readResults('shopee'), readResults('bsd'), readResults('thai')]);
+    return new Map([...shopee, ...bsd, ...thai]);
 }
 
 export function mergeVerifiedResults(matches: Match[], verified: ReadonlyMap<string, Match>, includeArchive: boolean) {
